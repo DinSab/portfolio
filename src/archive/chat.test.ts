@@ -34,3 +34,19 @@ it('aborts pending calls on clear without appending a fallback', async () => {
   controller.abort();
   expect(await pending).toBeUndefined();
 });
+
+it.each([
+  ['Wir suchen jemanden für eine KI-Integration in eine Web-App. Wo passt Din dazu?', true, 'de'],
+  ['Could he help us integrate AI into a platform?', false, 'en'],
+  ['Und welche Erfahrung hat er damit?', true, 'de'],
+  ['Bitte antworte auf Englisch.', true, 'en'],
+])(
+  'prefers the language of the current question over the interface for %s',
+  async (question, english, language) => {
+    const mock = jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce(Response.json({ answer: 'Test', language, destination: 'none' }));
+    await askSillage(question, english, [], undefined, signal);
+    expect(JSON.parse(String(mock.mock.calls[0][1]?.body)).language).toBe(language);
+  },
+);

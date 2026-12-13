@@ -3,8 +3,7 @@
 import { POST } from './route';
 const env = process.env;
 let client = 0;
-const role =
-  'We want to add AI to our platform. Would Din be a good fit as an AI integration engineer?';
+const role = 'We want to add AI to our platform. Would Din be a good fit as an AI integration engineer?';
 const body = { question: role, language: 'en', history: [] };
 const reply = {
   answer: 'His web work is relevant to integrating AI.',
@@ -122,4 +121,12 @@ it('accepts same-origin requests through a proxy with an internal host', async (
     }),
   );
   expect(res.status).toBe(200);
+});
+
+it('passes the requested language and distinguishes the live integration from the design study', async () => {
+  await POST(request({ ...body, question: 'Eignet sich Din für unser KI-Projekt?', language: 'de' }));
+  const sent = JSON.parse(String(jest.mocked(fetch).mock.calls[0][1]?.body));
+  expect(sent.text.format.schema.properties.language.enum).toEqual(['de']);
+  expect(sent.instructions).toContain('auf Deutsch');
+  expect(sent.instructions).toContain('Next.js backend calls the OpenAI Responses API');
 });

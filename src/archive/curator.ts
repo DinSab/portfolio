@@ -322,6 +322,8 @@ const privateInput =
 const follow =
   /^(?:und |and )?(?:more|tell me more|go on|more detail[s]?|what else|when|when was that|can you elaborate|mehr|mehr dazu|erzähl(?:e)?(?: mir)? mehr(?: darüber| dazu)?|genauer|weiter|details|noch mehr|wann|wann war das|wie lange|und dann)[?.! ]*$/i;
 function german(q: string, english: boolean) {
+  if (/\b(auf deutsch|in german)\b/i.test(q)) return true;
+  if (/\b(auf englisch|in english)\b/i.test(q)) return false;
   if (
     /^(was|wie|wo|wer|welch\w*|wieso|womit|woher|wann|erzähl|zeig|sprich|hat|kann|und|warum|gibt|hast|kennst|bitte|mach|mehr|hi din wie)\b/i.test(
       q,
@@ -448,7 +450,7 @@ export async function askSillage(
       signal: controller.signal,
       body: JSON.stringify({
         question,
-        language: english ? 'en' : 'de',
+        language: german(question, english) ? 'de' : 'en',
         history: recent.slice(-maxHistory),
       }),
     });
