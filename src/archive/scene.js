@@ -1,3 +1,4 @@
+import {readLevel} from './level';
 import {wakeField} from './wake.js';
 import {createMolecule} from './molecule.js';
 import {reservoir} from './tide.js';
@@ -163,7 +164,7 @@ export function engine(perf,container,contextLost,relief,lightMap){
    trail.resize(width,height,dpr,nodes);return nodes;
  }
  function frame(elapsed,time,dt,hover,inside,frozen,d={id:0,zoom:0,part:0,rx:0,ry:0,mobileY:180}){
-   renderer.info.reset();
+   common.fillLevel.value=readLevel();renderer.info.reset();
    const t=elapsed<.32?elapsed*.5625:elapsed<1.24?.18+(elapsed-.32)*(.43/.92):.61+(elapsed-1.24)*(.47+.457*smooth(0,.98,elapsed-1.24));
    const follow=smooth(.59,1.31,t),arc=smooth(.03,.641,t),press=smooth(.012,.18,t)*(1-smooth(.606,.799,t));
    const zoom=smooth(.015,.72,t);

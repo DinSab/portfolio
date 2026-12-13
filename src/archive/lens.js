@@ -49,7 +49,7 @@ void main(){
 }`;
 export const glass=shared+`
 uniform sampler2D engraving;
-uniform vec4 swirl;
+uniform vec4 swirl;uniform float fillLevel;
 float surfaceHeight(vec2 q){
  return dot(q,swirl.xy)+dot(vec2(q.x*q.x-q.y*q.y,2.*q.x*q.y),swirl.zw);
 }
@@ -103,10 +103,10 @@ void main(){
  vec3 q=p+ray*depths.x;
  // Front view: only the near wall defines the visible liquid level.
  float wave=surfaceHeight(q.xz);
- float line=1.212+wave-q.y,heel=q.y-.268;
- float liquid=smoothstep(-.004,.006,line)*smoothstep(.0,.017,heel);
+ float line=mix(.268,1.212,fillLevel)+wave*smoothstep(.0,.17,fillLevel)-q.y,heel=q.y-.268;
+ float liquid=smoothstep(.0,.025,fillLevel)*smoothstep(-.004,.006,line)*smoothstep(.0,.017,heel);
  float depth=max(0.,depths.y-depths.x);
- float key=.5+.5*cos(.66*clock);
+ if(fillLevel<.001)line=-2.;float key=.5+.5*cos(.66*clock);
  float k=.036+.045*g(u+.42,.36)+.049*g(u-.63,.29);
  vec3 col=vec3(.014,.014,.019)+silver*(k*.55+.018*g(y-1.51,.94));
  // Amber transmission through the full depth of the chamber.
@@ -216,7 +216,7 @@ void main(){
  if(y<1.65){
    float spec=g(line-.044,.03)*(.54+.46*cos(9.3*x+wave*15.));
    col+=mix(honey,vec3(1.,.94,.83),summer)*(spec*.12+.66*g(line,.012)*g(x+wave*3.+.26,.091));
-   float streak= g(heel-.093-.049*wave,.036)*g(x+.27-1.6*wave,.45);
+   float streak= smoothstep(.04,.21,fillLevel)*g(heel-.093-.049*wave,.036)*g(x+.27-1.6*wave,.45);
    col+=mix(honey,vec3(1.,.83,.41),summer)*streak*(.11+clamp(2.*length(swirl),0.,.21));
  }
  // Map the 2048 × 1536 relief onto the curved wall. The lower strip holds the frosted lettering.

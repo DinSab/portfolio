@@ -1,3 +1,5 @@
+import {initLevel,consumeSpray} from './level';
+import {mountSillage} from './sillage';
 import {director} from './director.js';
 import {facets} from './facets.js';
 import {engine} from './scene.js';
@@ -10,6 +12,7 @@ try{savedSeason=localStorage.getItem('din-archive.season')}catch{}
 season((params.get('season')||savedSeason||'winter')==='summer');
 const $=s=>document.querySelector(s);
 const [stage,bottle,identity,nav,direct,skip,reset,sound,pause,panel,close]=['stage','bottle','identity','nodes','direct','skip','reset','sound','pause','panel','close'].map(id=>$('#'+id));
+const salon=$('#salon');
 const links=[
  ['Classic portfolio','/classic'],
  ['Portfolio source','https://github.com/DinSab/portfolio'],
@@ -126,9 +129,9 @@ function select(j){
 }
 $('#prev').onclick=()=>select(d.part-1);
 $('#next').onclick=()=>select(d.part+1);
-function enter(i){
+function enter(i,part=0){
  if(state!=='index')return;
- d.id=i;d.part=0;d.rx=d.ry=rotX=rotY=0;hover=i;
+ d.id=i;d.part=part;d.rx=d.ry=rotX=rotY=0;hover=i;
  state='detail';direction=1;travel=0;
  sync();label();ret.focus({preventScroll:true});hush();fx(quiet||lost?'open':'enter',i);
  if(quiet||lost)settle();
@@ -198,7 +201,7 @@ function finish(focus=true){
 function launch(){
  if(state!=='idle')return;
  if(init){queued=true;return}
- inside=false;hush();
+ spritz();inside=false;hush();
  if(quiet||lost){finish();fx('open');return}
  state='release';t=0;sync();skip.focus({preventScroll:true});
  fx('spray');
@@ -226,7 +229,7 @@ function restart(){
 };
 reset.onclick=restart;
 document.addEventListener('keydown',e=>{
- if(panel.open||tour.active)return;
+ if(panel.open||salon.open||tour.active)return;
  if(e.key==='Escape'&&!question.hidden){
    const focused=motionSettings.contains(document.activeElement);
    askMotion=false;motionUI();
@@ -342,16 +345,16 @@ function restorePointer(){
  trace.hidden=true;trace.style.opacity='1';document.body.classList.remove('tracking');scene?.trail.lift()
 }
 function pointerCanMove(){
- return !!scene&&!quiet&&!panel.open&&(!tour.active||d.pass&&!tour.paused)&&(state==='index'||d.pass)
+ return !salon.open&&!!scene&&!quiet&&!panel.open&&(!tour.active||d.pass&&!tour.paused)&&(state==='index'||d.pass)
 }
 window.addEventListener('pointerdown',e=>{
- if(!pointerCanMove()||!e.isPrimary||e.target.closest('.control, #warning'))return;
+ if(!pointerCanMove()||!e.isPrimary||e.target.closest('.control, #access, #warning'))return;
  if(e.pointerType!=='mouse'){
    downAt=[e.clientX,e.clientY];scene.trail.lift();scene.trail.move(e)
  }
 },{passive:true});
 window.addEventListener('pointermove',e=>{
- if(!pointerCanMove()||!e.isPrimary||e.target.closest('.control, #warning, dialog')){if(!trace.hidden)restorePointer();return}
+ if(!pointerCanMove()||!e.isPrimary||e.target.closest('.control, #access, #warning, dialog')){if(!trace.hidden)restorePointer();return}
  if(d.pass&&!manualPass){restorePointer();manualPass=true}
  if(e.pointerType==='mouse'){
    trace.style.transform='translate3d('+e.clientX+'px,'+e.clientY+'px,0)';
@@ -386,14 +389,15 @@ function story(i,ch){
 }
 const tour=director({
  names:sections.map(x=>x[0]),
- available:()=>!init&&!panel.open&&state!=='release',
- ready:()=>!init&&!panel.open&&!quiet&&!drag&&!downAt&&state!=='release'&&!direction,
+ available:()=>!init&&!panel.open&&!salon.open&&state!=='release',
+ ready:()=>!init&&!panel.open&&!salon.open&&!quiet&&!drag&&!downAt&&state!=='release'&&!direction,
  slow:()=>quiet||lost,audio:()=>playing,
  fx,hush,
  language(){
    storyIndex=-1;paintedScene=null;soundUI()
  },
  start(auto){
+   if(!auto&&!quiet&&!lost)spritz();
    savedAudio=playing;saved={id:d.id,part:d.part,rx:d.rx,ry:d.ry,state};
    restorePointer();scene?.trail.clear();hush();d.guided=true;drag=null;downAt=null;
    inside=false;hover=-1;direction=0;rotX=rotY=0;storyIndex=-1;
@@ -528,7 +532,7 @@ function paint(dt=.016){
 
 }
 function tick(now){
- raf=0;if(tour.active||document.hidden||panel.open||lost)return;
+ raf=0;if(salon.open||tour.active||document.hidden||panel.open||lost)return;
  const dt=prev?Math.min(.1,Math.max(0,(now-prev)*.001)):.016;prev=now;
  if(!quiet)time+=dt;
  if(state==='detail'){
@@ -555,7 +559,7 @@ function tick(now){
 function wake(){if(!tour.active&&!raf&&!lost&&!init)raf=requestAnimationFrame(tick)}
 window.addEventListener('resize',resize);
 window.addEventListener('pointermove',e=>{
- if(scene&&!quiet&&!tour.active)scene.pointer.set(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight)
+ if(scene&&!quiet&&!tour.active&&!salon.open)scene.pointer.set(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight)
 },{passive:true});
 document.addEventListener('pointerleave',()=>scene?.pointer.set(10,10));
 document.addEventListener('visibilitychange',()=>{prev=0;if(document.hidden)hush();else wake()});
@@ -575,6 +579,7 @@ async function boot(){
  if(scene)stage.style.backgroundImage='none';
  init=false;soundUI();sync();resize();
  perf.ready=true;perf.readyAt=Math.round(performance.now());
+ sillage.start(relief);
  if(queued)launch()
 }
 document.body.classList.add('boot');
@@ -587,6 +592,31 @@ document.fonts.load('100px Instrument','Din Sabic').then(()=>{
    warm.fillText(el.textContent,0,90);
  }
 });
+// Both flacons use the same local supply, including across tabs.
+function onLevel(){
+ sillage.updateLevel();
+ if(state==='idle'&&!init)paint(0)
+}
+function spritz(){consumeSpray();onLevel()}
+const sillage=mountSillage({
+ get quiet(){return quiet||lost},
+ get busy(){return !!direction||tour.active||panel.open},
+ get en(){return tour.language!=='de'},
+ focus(i,j){
+   if(state==='detail'){direction=-1;settle()}
+   enter(i,j)
+ },
+ direct(contact){
+   directView();
+   if(contact){panel.scrollTop=panel.scrollHeight;$('article a:last-child').focus()}
+ },
+ prime(){if(!playing&&!explicitMute&&window.AudioContext)arm().catch(()=>{})},
+ play(){if(!tour.active)$('#director').click()},
+ fx,spritz,
+ suspend(){tour.idle();restorePointer();scene?.trail.clear();drag=downAt=null},
+ resume(){prev=0;hover=-1;restorePointer();tour.idle();paint(0);wake()}
+});
+initLevel(onLevel);
 if(location.hash==='#direct'||new URLSearchParams(location.search).has('direct'))directView();
 
 else requestAnimationFrame(()=>requestAnimationFrame(boot));

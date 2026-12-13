@@ -5,6 +5,7 @@ import ArchiveBoot from "./ArchiveBoot";
 import "../archive/style.css";
 import "../archive/director.css";
 import "../archive/summer.css";
+import "../archive/sillage.css";
 
 export const metadata: Metadata = {
   title: "Din Sabic — DIN / ARCHIVE",

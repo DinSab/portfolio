@@ -64,3 +64,41 @@
 <dialog id="panel" aria-labelledby="title">
 <button id="close" class="control" autofocus>Close <svg viewBox="0 0 20 20"><path d="m4 4 12 12M4 16 16 4"/></svg></button>
 <article></article></dialog>
+<div id="access" hidden>
+ <button id="signature" aria-label="Open Sillage AI" aria-haspopup="dialog" aria-controls="salon">
+  <span id="vial" aria-hidden="true"></span>
+  <span id="signatureType">Sillage <span>AI</span><small id="remaining"></small></span>
+ </button>
+ <button id="topUp" hidden>Refill</button>
+</div>
+<dialog id="salon" class="marge" aria-labelledby="brand">
+ <div id="veil"></div>
+ <div id="ambience" aria-hidden="true"></div>
+ <section id="folio">
+  <canvas id="etch" aria-hidden="true"></canvas>
+  <div id="folioInner">
+   <header id="mast">
+    <div id="edition"><i></i><span>DIN / ARCHIVE</span></div>
+    <h2 id="brand">Sillage <span>AI</span></h2>
+    <p>Every conversation leaves a trace.</p>
+   </header>
+   <button id="dismiss" aria-label="Close Sillage AI" autofocus><svg viewBox="0 0 24 24"><path d="M5 5L19 19 M5 19L19 5"/></svg></button>
+   <div id="dialogue" tabindex="0" aria-label="Conversation">
+    <div id="greeting">
+     <h3></h3><p></p>
+     <div id="starters"></div>
+    </div>
+    <div role="log" id="history" aria-live="polite" aria-relevant="additions text"></div>
+   </div>
+   <footer>
+    <form id="ask"><label for="query" class="sr">Ask the archive</label>
+     <input id="query" type="text" maxlength="280" autocomplete="off" placeholder="Ask the archive…" required>
+     <button id="send" type="submit" aria-label="Send question"><svg viewBox="0 0 24 24"><path d="M12 21V4M4 12L12 4 20 12"/></svg></button>
+    </form>
+    <div id="imprint"><span id="notice">On-device AI · Public archive</span><button id="erase">Clear chat</button></div>
+   </footer>
+  </div>
+ </section>
+ <div id="hero" aria-hidden="true"></div>
+ <div id="residue" hidden><span>DIN / ARCHIVE</span><h2></h2><p></p></div>
+</dialog>

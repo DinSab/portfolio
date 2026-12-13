@@ -9,7 +9,7 @@ export function flacon(lean,relief){
  engraving.needsUpdate=true;
  const root=new T.Group(),pump=new T.Group(),emitter=new T.Object3D(),parts=[];
  root.name='DS';pump.name='Pump';emitter.name='Emitter';root.add(pump);pump.add(emitter);
- const common={summer,swirl:{value:new T.Vector4()},clock:{value:0},attention:{value:0},eye:{value:new T.Vector3()},lift:{value:0},engraving:{value:engraving}};
+ const common={fillLevel:{value:1},summer,swirl:{value:new T.Vector4()},clock:{value:0},attention:{value:0},eye:{value:new T.Vector3()},lift:{value:0},engraving:{value:engraving}};
  const material=(f,i=0)=>new T.ShaderMaterial({vertexShader:vert,fragmentShader:f,uniforms:{...common,kind:{value:i}}});
  const wall=material(glass),steel=material(metal),onyx=material(metal,1),gold=material(metal,2),grip=material(metal,3),black=material(metal,4),nozzle=material(metal,5);
  function part(name,geo,mat,parent=root){const m=new T.Mesh(geo,mat);m.name=name;parent.add(m);parts.push(m);return m}

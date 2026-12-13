@@ -6,8 +6,16 @@
 
 - The Next.js home page renders the stage from `src/archive/stage.html`. The browser loads the Three.js scene through `src/app/ArchiveBoot.tsx`.
 - The scene, particles and interactions live in `src/archive/`. Director Mode uses timing data from `src/archive/voice/` and requests the selected audio from `public/archive/audio/` on demand.
-- Keep recordings and model files outside the public site. Only the final MP3 tracks belong in the release.
+- Keep raw recordings and voice model files outside the public site. Only the final MP3 tracks belong in the release.
 - The [classic portfolio](https://www.din-sabic.ch/classic) remains available with its original sections. Old section links redirect to it.
+
+## Sillage AI
+
+After the introduction, press the small bottle at the top centre. Sillage answers in German and English. A visitor must select a proposal to navigate or start narration. The chat keeps up to 14 exchanges in memory. Clearing the chat or reloading the page removes them. Local storage only tracks fragrance use and existing archive preferences.
+
+The archive has no chat backend or API key requirement. A compact neural classifier runs on the device. On browsers that already have a compatible language model ready, the [Prompt API](https://developer.chrome.com/docs/ai/prompt-api) can match questions to the same public catalogue. Sillage skips downloads and falls back to the bundled classifier on errors or timeout. Neither model can produce arbitrary links, executable actions or new claims. Answers and action parameters come from `src/archive/curator.ts`.
+
+To update the classifier, edit the bilingual examples in `scripts/train-sillage.mjs`, run `node scripts/train-sillage.mjs`, then run `npm run test:ci`. Commit the regenerated `src/archive/intent.json` with the examples. No visitor text is used for training.
 
 ## Classic portfolio
 
@@ -15,7 +23,7 @@
 - Centralized content config in `src/content/portfolio.ts`
 - SCSS modules with shared `variables.scss` and `mixins.scss`
 - App Router structure under `src/app` (Next.js 16)
-- Chat API stub at `/api/chat` ready for LLM integration
+- Separate chat at `/api/chat` with a local fallback and optional server-side OpenAI integration
 - ESLint + TypeScript for quality and DX
 
 ## Tech Stack
