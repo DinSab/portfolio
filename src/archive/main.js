@@ -2,7 +2,12 @@ import {director} from './director.js';
 import {facets} from './facets.js';
 import {engine} from './scene.js';
 import {arm,cut,cue} from './sound.js';
-const poster='/archive/poster.webp';
+import {summer,season} from './season.js';
+const poster=()=>summer.value?'/archive/summer.webp':'/archive/poster.webp';
+const params=new URLSearchParams(location.search);
+let savedSeason=null;
+try{savedSeason=localStorage.getItem('din-archive.season')}catch{}
+season((params.get('season')||savedSeason||'winter')==='summer');
 const $=s=>document.querySelector(s);
 const [stage,bottle,identity,nav,direct,skip,reset,sound,pause,panel,close]=['stage','bottle','identity','nodes','direct','skip','reset','sound','pause','panel','close'].map(id=>$('#'+id));
 const links=[
@@ -43,6 +48,25 @@ const choice=motion.matches?readMotion():null;
 let askMotion=motion.matches&&choice===null;
 let queued=false,booting=false;
 let scene,state='idle',t=-1,time=0,hover=-1,inside=false,quiet=motion.matches&&choice!=='on',playing=false,lost=false,raf=0,prev=0,slow=0,init=true;
+const themeButton=$('#season');
+function seasonUI(){
+ const de=tour.language==='de';
+ themeButton.lang=de?'de':'en';
+ themeButton.title=summer.value?(de?'Zum Winter wechseln':'Switch to winter'):(de?'Zum Sommer wechseln':'Switch to summer');
+ themeButton.setAttribute('aria-label',de?'Sommer · Heller Modus':'Summer light mode');
+ themeButton.setAttribute('aria-pressed',summer.value?'true':'false');
+}
+themeButton.onclick=()=>{
+ function swap(){
+   season(!summer.value);
+   try{localStorage.setItem('din-archive.season',summer.value?'summer':'winter')}catch{}
+   seasonUI();
+   if(lost)stage.style.backgroundImage='url('+poster()+')';
+   else {paint(0);wake()}
+ }
+ if(!quiet&&document.startViewTransition)document.startViewTransition(swap);
+ else swap()
+};
 const world=$('#world'),reading=$('#reading'),ret=$('#return'),touch=$('#touch');
 const d={id:-1,zoom:0,part:0,rx:0,ry:0,mobileY:180};
 let travel=0,direction=0,drag=null,held=null,rotX=0,rotY=0,over=null,lastBrush=-1e6;
@@ -145,6 +169,7 @@ function sync(){
  const guided=tour.active;
  if(state!=='index'||quiet||guided){restorePointer();downAt=null}
  if(!guided)tour.idle();
+ themeButton.hidden=init||guided||state==='release';
  $('#director').hidden=init||guided||!['idle','index'].includes(state);
  $('#voiceTools').hidden=init||!guided&&$('#director').hidden;
  document.body.dataset.state=perf.state=state;
@@ -179,7 +204,19 @@ function launch(){
  fx('spray');
  prev=performance.now();wake()
 }
-bottle.onclick=launch;
+// Distinguish a tap on the atomiser from a deliberate drag across the glass.
+let grip=null,swiped=false;
+bottle.onpointerdown=e=>{
+ swiped=false;
+ if(quiet||lost||!e.isPrimary)return;
+ grip={x:e.clientX,y:e.clientY};bottle.setPointerCapture(e.pointerId)
+};
+bottle.onpointermove=e=>{
+ if(grip&&Math.hypot(e.clientX-grip.x,e.clientY-grip.y)>8)swiped=true
+};
+bottle.onlostpointercapture=bottle.onpointerup=bottle.onpointercancel=()=>{grip=null};
+bottle.onclick=e=>{if(!swiped||!e.detail)launch()};
+
 bottle.onpointerenter=bottle.onfocus=()=>{inside=true;brush(-1);wake()};
 bottle.onpointerleave=bottle.onblur=()=>{inside=false;wake()};
 skip.onclick=()=>finish();
@@ -242,6 +279,7 @@ motion.onchange=e=>{
 };
 let context=null,explicitMute=false,savedAudio=false,token=0;
 function soundUI(){
+ seasonUI();
  motionUI();
  const de=tour.language==='de',german=de&&tour.active;
  sound.setAttribute('aria-pressed',playing);
@@ -456,7 +494,7 @@ const tour=director({
 
 function fallback(){
  lost=true;scene=null;cut();if(tour.active)tour.finish('exit');
- document.body.classList.remove('boot');stage.replaceChildren();stage.style.backgroundImage='url('+poster+')';document.body.classList.add('fallback');
+ document.body.classList.remove('boot');stage.replaceChildren();stage.style.backgroundImage='url('+poster()+')';document.body.classList.add('fallback');
  if(state==='release')finish();else if(state==='detail'){settle();sync()}else sync();
  resize();
 }
@@ -528,8 +566,10 @@ async function boot(){
  relief.src='/archive/ds-relief.webp';
  try{
    // Keep the matching poster visible until even a motionless first frame has the DS.
-   await relief.decode();
-   scene=engine(perf,stage,fallback,relief)
+   const light=new Image();
+   light.src='/archive/sunlight.webp';
+   await Promise.all([relief.decode(),light.decode().catch(()=>null)]);
+   scene=engine(perf,stage,fallback,relief,light.naturalWidth?light:null)
  }catch(e){console.warn(e.message);fallback()}
  document.body.classList.remove('boot');
  if(scene)stage.style.backgroundImage='none';
@@ -538,7 +578,7 @@ async function boot(){
  if(queued)launch()
 }
 document.body.classList.add('boot');
-stage.style.backgroundImage='url('+poster+')';
+stage.style.backgroundImage='url('+poster()+')';
 sync();resize();
 document.fonts.load('100px Instrument','Din Sabic').then(()=>{
  const warm=document.createElement('canvas').getContext('2d');

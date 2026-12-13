@@ -1,3 +1,4 @@
+import {summer} from './season.js';
 import * as T from 'three';
 import {art} from './notes.js';
 // A sculptural, deliberately non-chemical arrangement. Positions of the
@@ -11,7 +12,7 @@ const vertex=`
  }`;
 const frag=`
  varying vec3 N,L,P;
- uniform float chosen,kind,clock,ember;
+ uniform float chosen,kind,clock,ember,summer;
  uniform sampler2D mark;
  uniform vec3 pigment;
  float sq(float v){return v*v;}
@@ -59,6 +60,23 @@ const frag=`
      }
      c+=g*.011;
    }
+   if(summer>.5){
+     vec3 ocean=vec3(.095,.519,.552),sunset=vec3(1.,.432,.186);
+     vec3 glass=mix(vec3(.605,.861,.871),vec3(1.,.776,.598),chosen);
+     vec3 jewel=mix(ocean,sunset,chosen);
+     float ref=bell(z-.53,.31)*bell(q.y+.5,.54);
+     vec3 shell=mix(glass,jewel,.23+.55*ref+.14*sin(q.x*5.+q.y));
+     shell=mix(shell,ice,.31*bell(q.y-.16,.32));
+     shell*=1.-.48*bell(z-.286,.072)-.34*rim;
+     shell+=ice*(.24*bell(z-.4,.02)+.53*wall+.45*bright+.25*roof+.32*caustic);
+     shell+=ice*.22*bell(z-.60,.018)*bell(q.y+.61,.25);
+     if(kind<.5){
+       vec2 st=vec2(.5+L.x*.69,.5+L.y*1.38);
+       vec4 line=texture2D(mark,clamp(st,0.,1.));
+       shell=mix(shell,vec3(.31,.103,.026)+.57*line.rgb,chosen*line.a*(.46+.54*line.r)*smoothstep(.25,.58,z));
+     }
+     c=kind>1.5?mix(ocean,ice,clamp(.12+.74*c.r,0.,1.)):shell;
+   }
    gl_FragColor=vec4(c,1.);
  }`;
 const layouts=[
@@ -76,7 +94,7 @@ export function createMolecule(renderer){
  const ctx=img.getContext('2d'),texture=new T.CanvasTexture(img);texture.anisotropy=4;
  const pics=art.map(s=>{const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.replace('<svg ','<svg width="850" height="425" '));return im});
  const pigment=new T.Vector3(),clock={value:0},sphere=new T.SphereGeometry(1,64,40),tiny=new T.SphereGeometry(1,28,20);
- const material=kind=>new T.ShaderMaterial({vertexShader:vertex,fragmentShader:frag,uniforms:{chosen:{value:0},kind:{value:kind},clock,mark:{value:texture},pigment:{value:pigment}}});
+ const material=kind=>new T.ShaderMaterial({vertexShader:vertex,fragmentShader:frag,uniforms:{summer,chosen:{value:0},kind:{value:kind},clock,mark:{value:texture},pigment:{value:pigment}}});
  const metal=material(2),pearl=material(1);
  const balls=Array.from({length:10},(_,i)=>{
    const b=new T.Mesh(i<3?sphere:tiny,i<3?material(0):pearl);

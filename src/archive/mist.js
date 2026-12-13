@@ -1,3 +1,4 @@
+import {summer} from './season.js';
 // From the atomiser to the five knots. All distances in the viewing plane are
 // NDC except for local kernel widths (CSS px). Stable particle IDs, no CPU
 // buffer writes during play and the same simulations for seek, skip and replay.
@@ -37,6 +38,7 @@ uniform float dive;
 uniform vec2 pivot;
 uniform vec2 nozzle, cursor, viewport, knots[5];
 uniform float stamp, clock, ratio, exposure, selected[5];
+varying float tone;
 varying vec3 energy;
 varying float lens;
 
@@ -224,6 +226,7 @@ void main() {
     radial+=vec2(position.x,position.y)*unit*parallax*tunnel*(4.+14.*tunnel);
     uv=target+radial*px;
   }
+  tone=smoothstep(.10,.86,.46+.36*sin(4.4*uv.x+uv.y*5.8+variety.w*2.3)+.43*(variety.z-.5));
   gl_Position = vec4(uv,0.,1.);
   // Scattering is strongest in a thin shell around the focal plane. Out of
   // focus samples expand smoothly and preserve a fraction of their flux.
@@ -278,6 +281,8 @@ void main() {
 const fragmentShader = /* glsl */`
 varying vec3 energy;
 varying float lens;
+uniform float summer;
+varying float tone;
 void main() {
   vec2 p = 2.*gl_PointCoord.xy-1.;
   float r2 = dot(p,p);
@@ -291,7 +296,10 @@ void main() {
     vec3 bead = energy*(.28*rim+.30*beam)+glint*vec3(1.,.85,.63);
     light = mix(light,bead*(1.-smoothstep(.78,1.,r2)),lens);
   }
-  gl_FragColor=vec4(light,light.r);
+  if(summer>.5){
+    vec3 dye=mix(vec3(.019,.451,.493),vec3(1.,.45,.173),tone);
+    gl_FragColor=vec4(dye,min(.9,light.r*1.95));
+  }else gl_FragColor=vec4(light,light.r);
 }
 `;
 
@@ -322,7 +330,7 @@ function seeds(THREE) {
 
 export function createMist(THREE,scene,field){
   const geometry = seeds(THREE);
-  const uniforms = { ...field.data,
+  const uniforms = { summer,...field.data,
     dive:{value:0},pivot:{value:new THREE.Vector2()},stamp:{value:0}, clock:{value:0}, ratio:{value:1}, exposure:{value:1},
     nozzle:{value:new THREE.Vector2()}, cursor:{value:new THREE.Vector2(10,10)},
     knots:{value:Array.from({length:5},()=>new THREE.Vector2())},
@@ -350,6 +358,8 @@ export function createMist(THREE,scene,field){
       uniforms.dive.value=dive;uniforms.ratio.value=ratio;
     },
     update({t,time,source,nodes,hover,pointer,width,height,dpr,quality,zoom=0,pivot}){
+      material.blendSrc=summer.value?THREE.SrcAlphaFactor:THREE.OneMinusDstColorFactor;
+      material.blendDst=summer.value?THREE.OneMinusSrcAlphaFactor:THREE.OneFactor;
       uniforms.dive.value=zoom;
       if(pivot)uniforms.pivot.value.copy(pivot);
       points.visible = t>.18;

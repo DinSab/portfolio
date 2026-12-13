@@ -7,7 +7,7 @@ void main(){
 const shared=`
 varying vec3 p,n;
 uniform vec3 eye;
-uniform float clock,kind,lift,attention;
+uniform float clock,kind,lift,attention,summer;
 float sq(float x){return x*x;}
 float g(float x,float s){return exp(-sq(x/s));}
 float edge(float x,float w){return 1.-smoothstep(0.,max(w,fwidth(x)*1.33),abs(x));}
@@ -37,10 +37,22 @@ void main(){
  if(kind==4.)f=.017+.029*(light+grain)+.088*g(rim-.83,.067);
  if(kind==5.)f=.22+.68*light+.27*rim;
  if(p.y<.12&&kind!=4.) f=mix(.108+.59*g(N.y-.4,.46)+.24*g(N.x+.23,.25),f,.45);
+ if(summer>.5 && kind!=4.){
+   float plate=clamp(.27+f*.71+.32*g(x+.27,.21)-.21*g(x-.43,.13),0.,1.);
+   if(kind==1.)plate=.43+.36*g(x+.38,.27)+.38*gloss-.27*g(x-.61,.15)+.14*rim;
+   vec3 enamel=mix(vec3(.075,.272,.31),vec3(.818,.962,.951),plate);
+   vec3 steel=mix(vec3(.213,.364,.393),vec3(1.,.971,.895),plate);
+   vec3 alloy=kind==1.?enamel:kind==2.?mix(vec3(.626,.247,.09),vec3(1.,.846,.585),plate):steel;
+   gl_FragColor=vec4(alloy+silver*.77*gloss,1.);return;
+ }
  gl_FragColor=vec4((kind==2.?honey:silver)*shoulder(f),1.);
 }`;
 export const glass=shared+`
 uniform sampler2D engraving;
+uniform vec4 swirl;
+float surfaceHeight(vec2 q){
+ return dot(q,swirl.xy)+dot(vec2(q.x*q.x-q.y*q.y,2.*q.x*q.y),swirl.zw);
+}
 // R stores distance from the contour. GB store its smooth inward normal.
 vec3 cutGlass(vec3 base,vec2 tex,vec3 V,vec3 T,float u,float y,float width){
  vec3 field=textureLod(engraving,tex,0.).rgb;
@@ -65,6 +77,11 @@ vec3 cutGlass(vec3 base,vec2 tex,vec3 V,vec3 T,float u,float y,float width){
  vec3 floorDS=base*.7+silver*(.021+.092*g(u+.37,.24)+.068*g(u-.27,.18))+honey*.041*g(y-1.67,.18);
  vec3 glass=mix(base*(1.-shadow),floorDS,coverage);
  float polish=.28*g(dist-4.4,1.9)*(.21+shade)+.135*g(dist+4.9,1.75);
+ if(summer>.5){
+   vec3 etching=mix(base,vec3(.134,.386,.391),.26+.24*shade);
+   glass=mix(base*(1.-shadow),etching,coverage);
+   edges=edges*.90+vec3(.045,.107,.113);
+ }
  return mix(glass,edges+silver*polish,clamp(.86*rim,0.,1.));
 }
 
@@ -84,9 +101,10 @@ void main(){
  // Intersection of the viewing ray with the front and rear walls of the liquid chamber.
  vec2 depths=cylinder(p,ray,.966);
  vec3 q=p+ray*depths.x,back=p+ray*depths.y;
- float top=1.212+.003*sin(phi*2.5+clock*1.47);
- float line=top-q.y,heel=q.y-.268;
- float rear=top-back.y;
+ // Sample the near and far contact lines along the refracted viewing ray.
+ float wave=surfaceHeight(q.xz);
+ float line=1.212+wave-q.y,heel=q.y-.268;
+ float rear=1.212+surfaceHeight(back.xz)-back.y;
  float liquid=smoothstep(-.004,.006,line)*smoothstep(.0,.017,heel);
  float depth=max(0.,depths.y-depths.x);
  float key=.5+.5*cos(.66*clock);
@@ -146,6 +164,68 @@ void main(){
    col+=honey*(.19*g(d,.047)+.54*edge(d,.009)+.29*edge(d-.015,.005)+.07*g(d+.06,.06))*(.54+.37*cos(x*8.8)+.66*ax);
    col+=vec3(1.,.62,.2)*(.19*g(ax-.863,.038)+.23*g(ax-.784,.018))*g(d-.024,.073);
  }
+ // On the clear edition the faceted shoulder reflects the sky, and the
+ // thick glass at the heel acts as a lens for the coral reservoir.
+ if(summer>.5){
+   vec3 sea=vec3(.079,.423,.439), aqua=vec3(.30,.749,.78);
+   vec3 apricot=vec3(1.,.51,.24), flame=vec3(.974,.365,.169);
+   float edgeT=pow(ax,4.);
+   float sun=.72+.26*cos(phi*5.-.55);
+
+   vec3 air=mix(vec3(.998,.919,.831),vec3(.624,.857,.873),smoothstep(1.27,2.7,y));
+   air=mix(air,aqua,.11+.25*g(y-2.28,.52)+.26*edgeT);
+   air=mix(air,sea,.12*edgeT+.12*g(u-.49,.28)+.23*g(y-2.74,.14));
+   air+=silver*(.21*g(u+.25,.36)+.055*g(u-.02,.73));
+   air+=vec3(.053,.023,.0)*g(y-1.41,.21);
+   vec3 juice=mix(vec3(1.,.812,.455),flame,.43+.38*g(u-.52,.34)-.39*g(heel-.12,.25));
+   juice=mix(juice,vec3(1.,.502,.50),.53*g(u+.31,.42));
+   juice+=vec3(.05,.24,.03)*g(u+.52,.22);
+   juice+=vec3(.085,.22,.10)*g(heel-.09,.09)*(.46+.42*cos(7.1*x+wave*8.));
+   juice-=vec3(.014,.072,.033)*depth*g(heel-.55,.41);
+   juice+=vec3(.018,.162,.11)*g(line,.24);
+   juice+=vec3(.018,.135,.075)*g(u+.7,.075);
+   vec3 bandGlass=mix(air,vec3(1.,.693,.339),.53+.34*sun);
+   float surface=smoothstep(-.016,.012,max(line,rear))*(1.-smoothstep(-.008,.008,min(line,rear)));
+   col=mix(air,juice,liquid);
+   col=mix(col,bandGlass,surface*.91);
+   col+=surface*vec3(.03,.11,.11)*cos(x*6.2+wave*11.);
+   col+=silver*(.087*g(u-.25,.065)+.054*g(u+.564,.046))*liquid;
+   col-=vec3(.02,.12,.035)*g(heel-.05,.068)*g(x-.06,.58);
+   col+=vec3(.12,.10,.024)*surface*g(u+.63,.23);
+   col+=silver*(.76*edge(line,.008)+.21*edge(rear,.007))*(.35+.5*sun);
+   col-=vec3(.07,.205,.146)*(.75*edge(line-.015,.009)+.46*edge(rear+.012,.01));
+   col+=silver*.56*edge(line+.01,.006)*g(x+.32,.3);
+   col+=vec3(.05,.06,.052)*g(heel+.019,.05);
+   vec3 clearBase=mix(vec3(.999,.86,.724),vec3(.50,.745,.748),g(x-.65,.34));
+   clearBase+=silver*(.245*g(x+.51,.24)-.18*g(x+.05,.48));
+   clearBase=mix(clearBase,apricot,.44*g(y-.222,.052));
+   col=mix(col,clearBase,1.-smoothstep(.254,.28,y));
+   col*=1.-.45*g(ax-.966,.029)-.27*g(ax-.885,.047)-.24*g(ax-.995,.009);
+   col-=vec3(.35,.26,.23)*g(ax-.76,.074)*(.6+.36*sin(y*2.2));
+   col+=silver*(panel*1.64+.156*g(u+.357,.124)+.26*g(ax-.832,.021)+.36*g(ax-.953,.018)+.8*edge(ax-.985,.006));
+   col+=silver*(.18*edge(r+1.539,.015)+.32*g(r-1.747,.027));
+   if(y>2.39){
+     float neck=smoothstep(2.45,2.76,y);
+     col=mix(col,mix(vec3(.442,.771,.791),vec3(.87,.977,.989),.6+.37*cos(a*9.)),neck*.58);
+     col-=vec3(.22,.12,.12)*g(y-2.62,.048);
+     col-=vec3(.53,.45,.43)*g(y-2.832,.044);
+     col+=silver*(.56*g(R.y-.82,.081)+.34*g(R.y-.635,.1))*(.41+.59*sun);
+     col+=silver*(.34*edge(y-2.736,.009)+.62*edge(y-2.79,.01)+.34*g(y-2.666,.019)*g(x+.5,.31));
+     col*=1.-.47*g(y-2.966,.03);
+   }
+   if(y<.32){
+     col+=silver*(.32*edge(heel,.011)+.47*g(y-.103,.026)+.42*g(ax-.816,.027));
+     col*=1.-.59*g(y-.048,.025)-.29*g(y-.155,.028)*g(x-.31,.63);
+     col+=silver*.32*edge(y-.162-.068*sin(1.59*phi+.3),.009);
+   }
+ }
+ // Curved illuminated underside and the reflected moving contact line.
+ if(y<1.65){
+   float spec=g(line-.044,.03)*(.54+.46*cos(9.3*x+wave*15.));
+   col+=mix(honey,vec3(1.,.94,.83),summer)*(spec*.12+.66*g(line,.012)*g(x+wave*3.+.26,.091));
+   float streak= g(heel-.093-.049*wave,.036)*g(x+.27-1.6*wave,.45);
+   col+=mix(honey,vec3(1.,.83,.41),summer)*streak*(.11+clamp(2.*length(swirl),0.,.21));
+ }
  // Map the 2048 × 1536 relief onto the curved wall. The lower strip holds the frosted lettering.
  vec2 uv=vec2(.5+phi/1.72,.5+(y-1.865)/.86);
  vec2 at=uv*vec2(1536.,768.);
@@ -171,6 +251,7 @@ void main(){
     float cut=textureLod(engraving,st,baseLod).r;
     float glint=textureLod(engraving,st+offset,baseLod).r-textureLod(engraving,st-offset,baseLod).r;
     vec3 frosted=mix(silver,honey,.33)*(.55+.17*g(u+.36,.24)+.085*cos(7.*phi-.42*clock));
+    if(summer>.5)frosted=vec3(.089,.252,.258);
     col=mix(col,frosted,cut)+silver*.055*glint;
   }
  }

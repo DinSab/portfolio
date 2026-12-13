@@ -1,6 +1,7 @@
 import {wakeField} from './wake.js';
 import {createMolecule} from './molecule.js';
-import {botanical} from './botanicals.js';
+import {reservoir} from './tide.js';
+import {summer} from './season.js';
 import * as T from 'three';
 import {flacon} from './flacon.js';
 import {createMist} from './mist.js';
@@ -11,7 +12,8 @@ const bgFrag=`
 varying vec2 v;
 uniform vec2 foot;
 uniform float asp, mag, fade, idle, veil, route, inhale, age;
-uniform sampler2D ribbon;
+uniform sampler2D ribbon,sunlight;
+uniform float summer;
 vec3 diffuse(vec2 uv,vec2 radius){
  vec3 col=texture2D(ribbon,uv).rgb*.09;
  for(int i=1;i<=22;i++){
@@ -45,6 +47,47 @@ void main(){
  world+=vec3(.021,.022,.025)*beam(x-.36,.43)*beam(y-.47,.41);
  col+=world*fade;
  col+=gold*(1.-fade)*.017*beam(v.y+.18,.32)*beam(v.x,.99);
+ if(summer>.5){
+   // Early morning studio. The caustic projection is baked once and
+   // advected in two directions in the existing background pass.
+   vec2 plane=vec2(v.x*.5*asp,.5+.5*v.y);
+   float drift=age*.016;
+   vec3 sand=vec3(.989,.918,.824);
+   vec3 sky=mix(vec3(1.,.882,.778),vec3(.707,.851,.895),smoothstep(.27,1.03,plane.y));
+   sky+=vec3(.048,.063,.052)*beam(plane.x+.36,.58);
+   sky=mix(sky,vec3(.99,.775,.696),beam(plane.x+.78,.68)*beam(plane.y-.48,.36)*.83);
+   sky=mix(sky,vec3(.48,.774,.801),beam(plane.x-.86,.70)*beam(plane.y-.42,.42)*.77);
+   float radius=length(plane-vec2(-.36,.61));
+   sky+=vec3(.123,.104,.046)*beam(radius,.35);
+   float wash=plane.x+.68*plane.y+.26;
+   float shade=.095*beam(wash,.11)+.044*beam(wash-.21,.04)+.077*beam(wash-.45,.09);
+   sky-=vec3(1.,.81,.595)*shade*beam(plane.y-.82,.32);
+   sky+=vec3(.042,.049,.052)*beam(wash-.14,.07);
+   sky+=vec3(.037,.037,.03)*beam(plane.y-.36,.055);
+   float beach=1.-smoothstep(.115,.393,plane.y);
+   vec2 uv=vec2(plane.x*.73,plane.y*2.04)/(1.+.45*plane.y);
+   float sun=texture2D(sunlight,uv+vec2(.49+drift,.14)).r;
+   float water=texture2D(sunlight,vec2(-.74*uv.x,uv.y*.8)+vec2(.024,.58+drift*.63)).r;
+   float caustic=(sun-.26)*(.56+.86*water)+(water-.28)*.43;
+   vec3 floorColor=mix(sand,vec3(.761,.911,.9),smoothstep(-.2,.86,plane.x));
+   floorColor+=vec3(.03,.017,.003)*beam(plane.x+.4,.66);
+   floorColor+=vec3(.245,.249,.237)*caustic;
+   sky=mix(sky,floorColor,beach*.93);
+   sky+=vec3(.023,.04,.045)*caustic*beam(plane.x-.88,.37)*beam(plane.y-.6,.39);
+   vec3 paper=mix(vec3(1.,.945,.88),vec3(.83,.926,.94),.5+.5*v.x);
+   float base=beam(x,.437)*beam(contact+.076,.047);
+   float shadow=beam(y+.09+.165*x,.105)*beam(x-.49,.65);
+   float bounce=beam(y+.083,.16)*beam(x-.17,.25);
+   float reflected=smoothstep(.01,.09,-y)*beam(x,.32)*beam(y+.17,.21);
+   sky-=vec3(.218,.161,.15)*shadow;
+   sky-=vec3(.32,.267,.2)*beam(x,.504)*beam(y+.079,.091);
+   sky-=vec3(.43,.33,.3)*base;
+   sky+=vec3(.11,.071,.012)*bounce;
+   sky=mix(sky,vec3(1.,.533,.283),(.19+.12*sin(15.*x+caustic))*reflected);
+   sky+=vec3(.152,.098,.045)*beam(y+.2,.048)*beam(x-.27,.25);
+   vec3 airy=mix(paper,sky,.14)+grain*.013;
+   col=mix(airy,sky,fade)+grain*.017;
+ }
  if(veil>0.){
    bool phone=asp<1.15;
    float drift=.024*sin(age*.3)+route*.082;
@@ -54,7 +97,8 @@ void main(){
    vec3 trail=diffuse(uv,r);
    vec3 tail=diffuse(uv+vec2(.03,-.017),r*2.9);
    float vignette=phone?smoothstep(-.1,.48,v.y)*(1.-smoothstep(.75,1.,v.y)):1.-.84*smoothstep(-.35,.29,v.x);
-   col+=veil*(.14+.86*vignette)*(.64+.54*inhale)*(trail*.42+tail*.39)*vec3(1.,.815,.64);
+   if(summer>.5)col=mix(col,vec3(.29,.684,.699),vignette*.5*veil*min(1.,length(trail+tail)));
+   else col+=veil*(.14+.86*vignette)*(.64+.54*inhale)*(trail*.42+tail*.39)*vec3(1.,.815,.64);
  }
  gl_FragColor=vec4(col,1.);
 }`;
@@ -67,7 +111,7 @@ const flareFrag=`
    f+=.26*exp(-abs(q.y)*145.-abs(q.x)*6.);
    gl_FragColor=vec4(vec3(1.,.747,.422)*f*pulse*(1.-smoothstep(.76,1.,max(abs(v.x),abs(v.y)))),0.);
  }`;
-export function engine(perf,container,contextLost,relief){
+export function engine(perf,container,contextLost,relief,lightMap){
  const canvas=document.createElement("canvas");
  const ctx=canvas.getContext("webgl2",{alpha:false,antialias:true,powerPreference:'high-performance'});
  if(!ctx)throw new Error('WebGL2 unavailable');
@@ -85,13 +129,17 @@ export function engine(perf,container,contextLost,relief){
  const {root,pump,emitter,common}=flacon(software,relief);
  scene.add(root);
  const source=new T.Vector3(),pointer=new T.Vector2(10,10),foot=new T.Vector3(),sweep=new T.Vector2();
- const env={veil:{value:0},route:{value:0},inhale:{value:0},age:{value:0},ribbon:{value:buffer.texture},foot:{value:new T.Vector2()},mag:{value:1},asp:{value:1},fade:{value:1}};
+ const sunlight=new T.Texture();
+ sunlight.wrapS=sunlight.wrapT=T.RepeatWrapping;
+ if(lightMap){sunlight.image=lightMap;sunlight.needsUpdate=true}
+ const water=reservoir(common.swirl.value);
+ const env={summer,sunlight:{value:sunlight},veil:{value:0},route:{value:0},inhale:{value:0},age:{value:0},ribbon:{value:buffer.texture},foot:{value:new T.Vector2()},mag:{value:1},asp:{value:1},fade:{value:1}};
  const bg=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:env,vertexShader:bgVert,fragmentShader:bgFrag,depthWrite:false,depthTest:false}));
  bg.renderOrder=-10;bg.frustumCulled=false;scene.add(bg);
  const star={pulse:{value:0},aspect:{value:1},at:{value:new T.Vector2()}};
  const flare=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:star,transparent:true,depthTest:false,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,vertexShader:`varying vec2 v;uniform vec2 at;uniform float aspect;void main(){v=position.xy;gl_Position=vec4(at+v*.29,0.,1.);}`,fragmentShader:flareFrag}));
  flare.renderOrder=950;flare.frustumCulled=false;scene.add(flare);
- const trail=wakeField(scene,perf),mist=createMist(T,scene,trail.flow),etch=botanical(scene);let first=true;
+ const trail=wakeField(scene,perf),mist=createMist(T,scene,trail.flow);let first=true;
  let width,height,quality,dpr,asp,size;
  const nodes=Array.from({length:5},()=>new T.Vector2());
  function level(n){
@@ -126,6 +174,7 @@ export function engine(perf,container,contextLost,relief){
    const idle=amp*(1-arc);
    const attention=common.attention.value+=((inside?1:0)-common.attention.value)*factor;
    const yaw=idle*(sweep.x*.117+Math.sin(time*.41)*.013)+1.22*smooth(.073,.61,t);
+   if(elapsed<1.6)water(sweep.x,sweep.y,press,dt,frozen);
    root.rotation.y=yaw;
    pump.position.y=-.091*press;
    common.lift.value=pump.position.y;common.clock.value=time;
@@ -154,10 +203,10 @@ export function engine(perf,container,contextLost,relief){
    star.at.value.copy(source);
    star.pulse.value=.16+amp*(1.35*Math.pow(.5+.5*Math.cos(time*2.11-2.1),5)+.59*attention)*(1-press)+press*.68;
    root.visible=t<1.49;flare.visible=t<1.05;
+   if(elapsed<1.6)perf.slope=common.swirl.value.x;
    const pivot=nodes[Math.max(0,d.id)];
    trail.update(time,dt,elapsed>=3.93&&(d.id<0&&!d.guided||d.pass)&&!frozen);
    mist.update({t,time,source,nodes,hover,pointer,width,height,dpr,quality,zoom:d.zoom,pivot});
-   etch(elapsed>=3.93&&d.zoom<.01?hover:-1,time,nodes,width,height,dpr,frozen||elapsed<0||d.zoom>.25,first);
    env.veil.value=d.guided?smooth(.33,.96,d.zoom):0;
    env.age.value=time;env.route.value=d.route||0;env.inhale.value=d.inhale||0;
    if(env.veil.value>0)mist.background(renderer,camera,buffer);

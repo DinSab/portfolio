@@ -1,3 +1,4 @@
+import {summer} from './season.js';
 import * as T from 'three';
 
 // The finest grains stay in the air longer than the bulk of the ribbon.
@@ -45,6 +46,7 @@ void main(){
  lens*=amount;
 }`;
 const frag=`
+uniform float summer;
 varying vec3 energy;
 varying float lens;
 void main(){
@@ -58,7 +60,7 @@ void main(){
    float glint=exp(-22.*dot(key,key));
    col+=lens*vec3(1.,.84,.60)*(.23*rim+.76*glint)*(1.-smoothstep(.74,1.,r));
  }
- gl_FragColor=vec4(col,col.r);
+ gl_FragColor=summer>.5?vec4(.055,.417,.442,min(.9,col.r*2.)):vec4(col,col.r);
 }`;
 
 export function plume(scene){
@@ -75,7 +77,7 @@ export function plume(scene){
    const a=rand()*Math.PI*2,l=Math.sqrt(-2*Math.log(.0001+rand()*.9999))*(.31+.49*rand());
    pos.setXYZ(j,l*Math.cos(a),l*Math.sin(a),0);seed.setXYZW(j,rand(),rand(),rand(),rand())
  }
- const uniforms={viewport:{value:new T.Vector2()},unit:{value:1},pixel:{value:1},now:{value:0},travel:{value:0},reach:{value:1}};
+ const uniforms={summer,viewport:{value:new T.Vector2()},unit:{value:1},pixel:{value:1},now:{value:0},travel:{value:0},reach:{value:1}};
  const mat=new T.ShaderMaterial({vertexShader:vert,fragmentShader:frag,uniforms,depthTest:false,depthWrite:false,transparent:true,
     blending:T.CustomBlending,blendSrc:T.OneMinusDstColorFactor,blendDst:T.OneFactor,blendEquation:T.AddEquation,toneMapped:false});
  const layer=new T.Points(geo,mat);
@@ -141,6 +143,8 @@ export function plume(scene){
    last={x,y,t}
  }
  function tick(t){
+   mat.blendSrc=summer.value?T.SrcAlphaFactor:T.OneMinusDstColorFactor;
+   mat.blendDst=summer.value?T.OneMinusSrcAlphaFactor:T.OneFactor;
    uniforms.now.value=t;uniforms.travel.value=total;
    if(dirty){line.needsUpdate=meta.needsUpdate=true;dirty=false}
    layer.visible=t-used<2.3

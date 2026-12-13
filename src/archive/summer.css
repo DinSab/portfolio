@@ -1,0 +1,68 @@
+#season{
+ top:max(env(safe-area-inset-top),3.5vh);right:calc(var(--pad) + 126px);gap:7px;
+ border-radius:22px;min-width:70px;justify-content:center
+}
+#season svg{width:18px;height:18px}
+#season svg:first-child,#season[aria-pressed=true] svg:last-child{opacity:.57}
+#season svg:last-child,#season[aria-pressed=true] svg:first-child{opacity:1;color:var(--warm)}
+#season:after{content:"";width:1px;height:15px;position:absolute;right:-12px;background:currentColor;opacity:.28}
+#season:hover svg{transform:scale(1.13)}
+@media(max-width:700px){#season{min-width:47px;right:calc(var(--pad) + 104px);gap:4px}#season:after{right:-6px}}
+@media(max-height:610px),(max-width:580px){#season{top:max(5px,env(safe-area-inset-top))}}
+@media(max-width:380px){
+ #season{right:var(--pad);top:max(46px,calc(env(safe-area-inset-top) + 40px));justify-content:end;gap:8px}
+ #season:after{display:none}
+}
+:root[data-season=summer]{--warm:#94401c;--paper:#123a40;background:#f7ebdf;color-scheme:light}
+[data-season=summer] body{color:var(--paper)}
+[data-season=summer] .control,[data-season=summer] #sound,[data-season=summer] #hint,
+[data-season=summer] #voiceTools button,[data-season=summer] #identity p,
+[data-season=summer] #area,[data-season=summer] #prologue,[data-season=summer] .description,
+[data-season=summer] #counter,[data-season=summer] #transport,[data-season=summer] .type,
+[data-season=summer] #trio button,[data-season=summer] #story,
+[data-season=summer] article p,[data-season=summer] #motionDecline{color:#274a50;text-shadow:none}
+[data-season=summer] #director svg,[data-season=summer] #playHint,[data-season=summer] #voiceCredit,
+[data-season=summer] #bottle:hover+#hint,[data-season=summer] .control:hover,[data-season=summer] #steps button,
+[data-season=summer] #voiceTools button[aria-pressed=true],[data-season=summer] #tourPlay,
+[data-season=summer] #sound[aria-pressed=true],[data-season=summer] #chapterId,
+[data-season=summer] #trio button.lit,[data-season=summer] #trio button:hover,
+[data-season=summer] #explore,[data-season=summer] .note{color:#903b19}
+[data-season=summer] .label{text-shadow:0 1px 6px #fffcf4}
+[data-season=summer] .note,[data-season=summer] #story .current,
+[data-season=summer] #nodes button:is(:hover,:focus-visible) .note{color:#963912}
+[data-season=summer] #story .current{font-weight:500}
+[data-season=summer] .dot:before{border-color:#226970}
+[data-season=summer] .dot:after{background:#184e56;box-shadow:0 0 8px #fff}
+[data-season=summer] .stem{background:#30646b99}
+[data-season=summer] #marks i{background:#89a4a3}
+[data-season=summer] #marks i:before{background:#bb5c36}
+[data-season=summer] #motionSettings.asking,[data-season=summer] #warning,
+[data-season=summer] dialog,[data-season=summer] #close{background:#fffcf3f5;border-color:#d2b9a5}
+[data-season=summer] #warning{color:#1b4449}
+[data-season=summer] #motionSettings.asking #pause{background:#164a50;color:#fff}
+[data-season=summer] #atoms span{background:#fff6ea;color:#195561;border-color:#4f9298}
+[data-season=summer] #atoms button[aria-pressed=true] span,[data-season=summer] #atoms button:hover span{background:#18474d;color:#fff}
+[data-season=summer] #trace{background:#dc6939;border-color:#f9dfba;box-shadow:0 0 8px #d57240}
+[data-season=summer] #trace:after{border-color:#13585a88}
+[data-season=summer] #words a:hover,[data-season=summer] #home:hover,[data-season=summer] article a:hover{color:#164349}
+[data-season=summer] body[data-state=release] #stage:after{background:linear-gradient(transparent 81%,#ffeed88a)}
+@media(max-width:930px){
+ [data-season=summer] #motionSettings.asking{background:linear-gradient(0deg,#fff6eb 50%,transparent)}
+}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.48s}
+[data-season=summer] body[data-state=release] .control{color:#21454c;text-shadow:none;filter:none}
+[data-season=summer] .boot #stage,[data-season=summer] .fallback #stage,
+[data-season=summer] body:not([data-state]) #stage{
+ background:#f8e7d4 url(/archive/summer.webp) center/min(100vh,193vw) auto no-repeat;
+ mask-image:linear-gradient(90deg,transparent,black 20%,black 80%,transparent)
+}
+[data-season=summer] body.boot,[data-season=summer] body.fallback{background:linear-gradient(135deg,#d6e8e6,#ffedd4 46%,#a8cfd0)}
+[data-season=summer] body.fallback main,[data-season=summer] body.boot main{background:inherit}
+[data-season=summer] .control:focus-visible,[data-season=summer] button:focus-visible{outline-color:#773715}
+@media(max-height:530px) and (min-width:700px){
+ #season{right:calc(var(--pad) + 101px)}
+}
+[data-season=summer] #controls button:hover,[data-season=summer] #explore:hover{color:#084f54}
+[data-season=summer] #controls button:hover{background:#abe2df52}
+[data-season=summer] #controls #tourPlay{border-color:#8b583a}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
