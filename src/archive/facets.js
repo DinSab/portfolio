@@ -23,6 +23,6 @@ export const facets=[
  [
   ['The drydown','Niche fragrance · Vanilla & amber','The opening of a perfume lasts only a moment. The part I want to revisit is the trace left on a sleeve hours later, when the softer notes come forward.','Back to the bottle',-1],
   ['Two silhouettes','Automotive design · Corvette C5 & C6','Follow the bonnet towards the headlights. The C5 hides them in the bodywork. The C6 leaves them in view. That single change gives the two generations different expressions.','Back to the bottle',-1],
-  ['The cut in silver','Jewellery · Craft','Turn a piece of worked silver and a narrow edge catches the light. The three cuts on the bottle are my way of bringing that detail into the archive.','Back to the bottle',-1]
+  ['The cut in silver','Jewellery · Craft','Turn a piece of worked silver and a narrow edge catches the light. I wanted the edges of my initials cut into the glass to catch the light in the same way.','Back to the bottle',-1]
  ]
 ];

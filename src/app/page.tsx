@@ -22,6 +22,7 @@ const stage = readFileSync(join(process.cwd(), "src/archive/stage.html"), "utf8"
 export default function Page() {
   return (
     <>
+      <link rel="preload" as="image" href="/archive/ds-relief.webp" />
       <div id="archive" dangerouslySetInnerHTML={{ __html: stage }} />
       <ArchiveBoot />
       <noscript>

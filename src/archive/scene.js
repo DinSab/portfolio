@@ -67,7 +67,7 @@ const flareFrag=`
    f+=.26*exp(-abs(q.y)*145.-abs(q.x)*6.);
    gl_FragColor=vec4(vec3(1.,.747,.422)*f*pulse*(1.-smoothstep(.76,1.,max(abs(v.x),abs(v.y)))),0.);
  }`;
-export function engine(perf,container,contextLost){
+export function engine(perf,container,contextLost,relief){
  const canvas=document.createElement("canvas");
  const ctx=canvas.getContext("webgl2",{alpha:false,antialias:true,powerPreference:'high-performance'});
  if(!ctx)throw new Error('WebGL2 unavailable');
@@ -82,7 +82,7 @@ export function engine(perf,container,contextLost){
  const molecule=createMolecule(renderer),departing=createMolecule(renderer);
  const buffer=new T.WebGLRenderTarget(320,180,{depthBuffer:false});
  const scene=new T.Scene(), camera=new T.PerspectiveCamera(31,1,.04,90);
- const {root,pump,emitter,common}=flacon(software);
+ const {root,pump,emitter,common}=flacon(software,relief);
  scene.add(root);
  const source=new T.Vector3(),pointer=new T.Vector2(10,10),foot=new T.Vector3(),sweep=new T.Vector2();
  const env={veil:{value:0},route:{value:0},inhale:{value:0},age:{value:0},ribbon:{value:buffer.texture},foot:{value:new T.Vector2()},mag:{value:1},asp:{value:1},fade:{value:1}};
@@ -96,7 +96,10 @@ export function engine(perf,container,contextLost){
  const nodes=Array.from({length:5},()=>new T.Vector2());
  function level(n){
    quality=n;
-   dpr=Math.max(.65,Math.min(devicePixelRatio,[software?.8:.92,1.45,2][n],Math.sqrt([1100000,2050000,3800000][n]/(width*height))));
+   // Keep the bevel legible on standard and high-density screens. The existing
+   // frame-time controller can still step down for the spray and particles.
+   const target=Math.max(n===2?1.42:1,devicePixelRatio);
+   dpr=Math.max(.65,Math.min(target,[software?.8:1,2.25,2.75][n],Math.sqrt([1400000,3200000,8400000][n]/(width*height))));
    // On WebKit the Windows compositor can detach the surface when the backing store resizes.
    if(webkit && perf.dpr)dpr=Math.sqrt(canvas.width*canvas.height/(width*height));
    else if(canvas.width!==Math.floor(width*dpr)||canvas.height!==Math.floor(height*dpr))renderer.setDrawingBufferSize(width,height,dpr);
@@ -107,7 +110,7 @@ export function engine(perf,container,contextLost){
    buffer.setSize(Math.round(230*asp),230);
    camera.aspect=env.asp.value=star.aspect.value=asp;
    size=Math.min(.636,asp*1.23);
-   level(software?0:(webkit||(navigator.hardwareConcurrency||8)<=4||width<800?1:2));
+   level(software?0:(webkit||(navigator.hardwareConcurrency||8)<=4?1:2));
    (asp<1.15?[[-.68,.21],[-.49,0],[-.62,-.21],[-.46,-.42],[-.64,-.63]]:[[-.77,-.18],[-.39,-.01],[-.02,-.29],[.38,-.09],[.76,-.22]]).forEach(([x,y],i)=>nodes[i].set(x,y));
    trail.resize(width,height,dpr,nodes);return nodes;
  }

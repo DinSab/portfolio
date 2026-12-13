@@ -2,29 +2,13 @@ import * as T from 'three';
 import {glass,metal,vert} from './lens.js';
 
 // Profile coordinates in 30 mm units. +Z is the front of the pump.
-function label(){
- if(typeof document==='undefined')return null;
- const c=document.createElement('canvas');c.width=1536;c.height=768;
- const ctx=c.getContext('2d'),tex=new T.CanvasTexture(c);
- tex.anisotropy=4;tex.minFilter=T.LinearMipmapNearestFilter;
- function write(){
-   ctx.clearRect(0,0,c.width,c.height);
-   ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';
-   ctx.font='337px Instrument, serif';
-   ctx.fillText('Sillage',768,283);
-   ctx.font='500 71px Geist, Arial';
-   const str='DIN / ARCHIVE', space=27;
-   let widths=Array.from(str,s=>ctx.measureText(s).width),x=768-(widths.reduce((a,b)=>a+b)+space*(str.length-1))/2;
-   for(let i=0;i<str.length;i++){ctx.fillText(str[i],x+widths[i]/2,588);x+=widths[i]+space}
-   tex.needsUpdate=true;
- }
- write();Promise.all([document.fonts.load('365px Instrument'),document.fonts.load('500 71px Geist')]).then(write);
- return tex
-}
-export function flacon(lean=false){
+export function flacon(lean,relief){
+ // The RGB values encode geometry. Keep them in the original linear data space.
+ const engraving=new T.Texture(relief);
+ engraving.needsUpdate=true;
  const root=new T.Group(),pump=new T.Group(),emitter=new T.Object3D(),parts=[];
- root.name='Sillage';pump.name='Pump';emitter.name='Emitter';root.add(pump);pump.add(emitter);
- const common={clock:{value:0},attention:{value:0},eye:{value:new T.Vector3()},lift:{value:0},foil:{value:label()}};
+ root.name='DS';pump.name='Pump';emitter.name='Emitter';root.add(pump);pump.add(emitter);
+ const common={clock:{value:0},attention:{value:0},eye:{value:new T.Vector3()},lift:{value:0},engraving:{value:engraving}};
  const material=(f,i=0)=>new T.ShaderMaterial({vertexShader:vert,fragmentShader:f,uniforms:{...common,kind:{value:i}}});
  const wall=material(glass),steel=material(metal),onyx=material(metal,1),gold=material(metal,2),grip=material(metal,3),black=material(metal,4),nozzle=material(metal,5);
  function part(name,geo,mat,parent=root){const m=new T.Mesh(geo,mat);m.name=name;parent.add(m);parts.push(m);return m}

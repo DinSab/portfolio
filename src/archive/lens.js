@@ -40,7 +40,34 @@ void main(){
  gl_FragColor=vec4((kind==2.?honey:silver)*shoulder(f),1.);
 }`;
 export const glass=shared+`
-uniform sampler2D foil;
+uniform sampler2D engraving;
+// R stores distance from the contour. GB store its smooth inward normal.
+vec3 cutGlass(vec3 base,vec2 tex,vec3 V,vec3 T,float u,float y,float width){
+ vec3 field=textureLod(engraving,tex,0.).rgb;
+ float dist=32.*(field.r-.5);
+ vec2 dir=field.gb*2.-1.;
+ float scale=smoothstep(.01,.91,length(dir));
+ dir/=max(.0001,length(dir));
+ float bevel=1.-smoothstep(3.6,9.2+width*.27,abs(dist-.55));
+ float coverage=smoothstep(-width,width,dist);
+ float rim=bevel*scale;
+ float grad=.9+.09*cos(dist*.41);
+ vec3 M=normalize(normalize(n)+grad*(dir.x*T+vec3(0.,dir.y,0.)));
+ vec3 reflected=reflect(-V,M);
+ float az=atan(reflected.x,reflected.z)+.083*sin(clock*.68);
+ float panels=.85*g(az+1.53,.31)+.59*g(az-1.71,.25)+.73*g(reflected.y-.85,.31)+.41*g(reflected.y+.81,.19);
+ float fres=pow(1.-clamp(dot(M,V),0.,1.),3.);
+ float shade=clamp(.5+.47*dot(dir,vec2(-.46,.89)),0.,1.);
+ vec3 rayDS=refract(-V,M,1./1.51);
+ float glowDS=g(rayDS.y+.39,.13);
+ vec3 edges=silver*(.054+panels*(.31+.52*shade)+.27*shade+.62*fres)+honey*(.5*glowDS+.14*(1.-shade));
+ float shadow=.43*g(dist+6.4,4.6)*max(0.,dot(dir,vec2(.45,-.89)));
+ vec3 floorDS=base*.7+silver*(.021+.092*g(u+.37,.24)+.068*g(u-.27,.18))+honey*.041*g(y-1.67,.18);
+ vec3 glass=mix(base*(1.-shadow),floorDS,coverage);
+ float polish=.28*g(dist-4.4,1.9)*(.21+shade)+.135*g(dist+4.9,1.75);
+ return mix(glass,edges+silver*polish,clamp(.86*rim,0.,1.));
+}
+
 vec2 cylinder(vec3 o,vec3 d,float radius){
  float b=dot(o.xz,d.xz),a=dot(d.xz,d.xz);
  float h=sqrt(max(0.,b*b-a*(dot(o.xz,o.xz)-radius*radius)));
@@ -119,18 +146,34 @@ void main(){
    col+=honey*(.19*g(d,.047)+.54*edge(d,.009)+.29*edge(d-.015,.005)+.07*g(d+.06,.06))*(.54+.37*cos(x*8.8)+.66*ax);
    col+=vec3(1.,.62,.2)*(.19*g(ax-.863,.038)+.23*g(ax-.784,.018))*g(d-.024,.073);
  }
- // Three slash cuts above the inscription, applied in cylindrical coordinates.
- float symbol=.0;
- for(int i=0;i<3;i++){
-   float j=float(i)-1.;
-   float b=phi-j*.054;
-   float h=y-2.193-.79*b;
-   symbol+=(1.-smoothstep(.009,.014,abs(b)))*(1.-smoothstep(.09-abs(j)*.034,.096-abs(j)*.034,abs(h)));
+ // Map the 2048 × 1536 relief onto the curved wall. The lower strip holds the frosted lettering.
+ vec2 uv=vec2(.5+phi/1.72,.5+(y-1.865)/.86);
+ vec2 at=uv*vec2(1536.,768.);
+ vec2 st=vec2(.5+phi/1.72*1.5,uv.y);
+ vec2 dx=dFdx(at),dy=dFdy(at);
+ if(abs(phi)<.69 && y>1.43 && y<2.295){
+  if(at.y>224. && abs(at.x-768.)<384.){
+    float distance0=textureLod(engraving,st,0.).r;
+    // Supersample the polished edges without paying for nine reads on plain glass.
+    if(distance0>.01){
+      vec3 tangent=vec3(cos(phi),0.,-sin(phi));
+      float aa=clamp(.3*max(length(dx),length(dy)),.55,4.);
+      vec3 sum=vec3(0.);
+      for(int ii=0;ii<3;ii++)for(int jj=0;jj<3;jj++){
+        vec2 sampleUV=st+((float(ii)-1.)*dx+(float(jj)-1.)*dy)/(3.*vec2(1024.,768.));
+        sum+=cutGlass(col,sampleUV,v,tangent,u,y,aa);
+      }
+      col=sum/9.;
+    }
+  }else if(at.y<206.){
+    float baseLod=max(0.,log2(2.*max(length(dx),length(dy)))-.48);
+    vec2 offset=vec2(.00102,.0021);
+    float cut=textureLod(engraving,st,baseLod).r;
+    float glint=textureLod(engraving,st+offset,baseLod).r-textureLod(engraving,st-offset,baseLod).r;
+    vec3 frosted=mix(silver,honey,.33)*(.55+.17*g(u+.36,.24)+.085*cos(7.*phi-.42*clock));
+    col=mix(col,frosted,cut)+silver*.055*glint;
+  }
  }
- vec2 uv=vec2(.5+phi/1.72,.5+(y-1.755)/.86);
- float lettering=texture2D(foil,clamp(uv,0.,1.)).a;
- vec3 leaf=mix(honey,silver,.51+.29*cos(phi*6.-clock*.5));
- col=mix(col,leaf*(.87+.097*sin(6.*phi+clock*.67)),max(symbol,lettering));
  col+=noise(gl_FragCoord.xy)*.009;
  gl_FragColor=vec4(shoulder(col.r),shoulder(col.g),shoulder(col.b),1.);
 }`;

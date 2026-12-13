@@ -521,10 +521,16 @@ window.addEventListener('pointermove',e=>{
 },{passive:true});
 document.addEventListener('pointerleave',()=>scene?.pointer.set(10,10));
 document.addEventListener('visibilitychange',()=>{prev=0;if(document.hidden)hush();else wake()});
-function boot(){
+async function boot(){
  if(booting||panel.open)return;
  booting=true;
- try{scene=engine(perf,stage,fallback)}catch(e){console.warn(e.message);fallback()}
+ const relief=new Image();
+ relief.src='/archive/ds-relief.webp';
+ try{
+   // Keep the matching poster visible until even a motionless first frame has the DS.
+   await relief.decode();
+   scene=engine(perf,stage,fallback,relief)
+ }catch(e){console.warn(e.message);fallback()}
  document.body.classList.remove('boot');
  if(scene)stage.style.backgroundImage='none';
  init=false;soundUI();sync();resize();
