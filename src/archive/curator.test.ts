@@ -94,3 +94,22 @@ it.each([
 ])('rejects malformed actions %j', (value) => {
   expect(valid(value)).toBe(false);
 });
+
+const enquiry =
+  'We want to add AI to our platform. Would Din be a good fit as an AI integration engineer?';
+it.each([
+  [enquiry, 'aiFit'],
+  ['We need to integrate an LLM into a SaaS app. Could Din help?', 'aiFit'],
+  ['Wir suchen einen KI-Entwickler für unsere Plattform. Passt Din?', 'aiFit'],
+  ['Wäre er für eine Frontend-Stelle geeignet?', 'webFit'],
+  ['What experience does he have training large models?', 'modelOps'],
+  ['Who is Sillage?', 'assistant'],
+])('keeps the local fallback relevant for %s', async (q, topic) => {
+  const answer = await response(q, true);
+  expect(answer.topic).toBe(topic);
+  if (topic === 'aiFit') expect(answer.action?.kind).toBe('openContact');
+});
+it('uses the last hiring question to resolve evidence and contact follow-ups locally', async () => {
+  expect((await response('Can you give me an example?', true, 'aiFit')).topic).toBe('aiWork');
+  expect((await response('Wie erreiche ich ihn?', true, 'aiFit')).topic).toBe('contact');
+});

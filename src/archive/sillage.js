@@ -1,6 +1,7 @@
 import { summer } from './season';
 import { optics, smooth, engrave } from './perfume';
-import { valid, response } from './curator';
+import { valid, askSillage } from './curator';
+import { maxHistory, maxQuestion } from './chat-contract';
 import { readLevel, durable, refill } from './level';
 
 export function mountSillage(archive) {
@@ -38,6 +39,7 @@ export function mountSillage(archive) {
     opened = 0,
     level = 1;
   let pending, previous, replyEnglish;
+  const recent = [];
   const updateLevel = () => {
     level = readLevel();
     const suffix = durable() ? '' : ' · session';
@@ -309,8 +311,8 @@ export function mountSillage(archive) {
     input.placeholder = de ? 'Frag das Archiv …' : 'Ask the archive…';
     ask.querySelector('label').textContent = input.placeholder;
     $('notice').textContent = de
-      ? 'KI auf diesem Gerät · Öffentliches Archiv'
-      : 'On-device AI · Public archive';
+      ? 'Frage und Verlauf gehen an OpenAI'
+      : 'Question and recent chat sent to OpenAI';
     $('erase').textContent = de ? 'Löschen' : 'Clear chat';
     $('erase').hidden = !history.children.length;
     dismiss.setAttribute('aria-label', de ? 'Sillage AI schliessen' : 'Close Sillage AI');
@@ -325,11 +327,11 @@ export function mountSillage(archive) {
     const box = doc.createElement('section');
     box.className = 'turn';
     const title = doc.createElement('p');
-    title.className = 'question';
+    title.className = text.length > 90 ? 'question long' : 'question';
     title.textContent = text;
     const who = doc.createElement('span');
     who.className = 'who';
-    who.textContent = 'Sillage AI';
+    who.textContent = (replyEnglish ?? archive.en) ? 'Sillage AI · Thinking…' : 'Sillage AI · Denkt nach…';
     const answer = doc.createElement('p');
     answer.textContent = '···';
     answer.setAttribute('aria-hidden', 'true');
@@ -339,8 +341,24 @@ export function mountSillage(archive) {
     chat.scrollTop = chat.scrollHeight;
     const request = (pending = new AbortController());
     $('send').disabled = true;
-    const reply = await response(text, replyEnglish ?? archive.en, previous, request.signal);
-    if (request.signal.aborted) return;
+    const reply = await askSillage(text, replyEnglish ?? archive.en, recent, previous, request.signal);
+    if (request.signal.aborted || !reply) return;
+    who.dataset.source = reply.source;
+    if (reply.source === 'openai') {
+      who.textContent = 'Sillage AI · OpenAI';
+      recent.push({ question: text, answer: reply.answer });
+      if (recent.length > maxHistory) recent.shift();
+    } else {
+      recent.length = 0;
+      who.textContent =
+        reply.source === 'limit'
+          ? reply.de
+            ? 'Lokales Archiv · Anfragelimit erreicht'
+            : 'Local archive · Request limit reached'
+          : reply.de
+            ? 'Lokales Archiv · OpenAI nicht erreichbar'
+            : 'Local archive · OpenAI unavailable';
+    }
     pending = undefined;
     $('send').disabled = false;
     previous = reply.topic;
@@ -364,15 +382,19 @@ export function mountSillage(archive) {
         ],
         { duration: 390, easing: 'ease-out' },
       );
+    // Keep the start of a long response visible in shorter viewports.
     chat.scrollTop = chat.scrollHeight;
+    const offset = who.getBoundingClientRect().top - chat.getBoundingClientRect().top;
+    if (offset < 0) chat.scrollTop += offset - 8;
   }
   ask.onsubmit = (e) => {
     e.preventDefault();
-    send(input.value.trim().slice(0, 280));
+    send(input.value.trim().slice(0, maxQuestion));
   };
   $('erase').onclick = () => {
     pending?.abort();
     pending = previous = replyEnglish = undefined;
+    recent.length = 0;
     $('send').disabled = false;
     history.replaceChildren();
     greet.hidden = false;

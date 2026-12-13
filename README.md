@@ -11,9 +11,13 @@
 
 ## Sillage AI
 
-After the introduction, press the small bottle at the top centre. Sillage answers in German and English. A visitor must select a proposal to navigate or start narration. The chat keeps up to 14 exchanges in memory. Clearing the chat or reloading the page removes them. Local storage only tracks fragrance use and existing archive preferences.
+Press the small bottle at the top centre after the intro. Sillage answers in German and English. The visitor chooses whether to follow a suggested link or start the tour.
 
-The archive has no chat backend or API key requirement. A compact neural classifier runs on the device. On browsers that already have a compatible language model ready, the [Prompt API](https://developer.chrome.com/docs/ai/prompt-api) can match questions to the same public catalogue. Sillage skips downloads and falls back to the bundled classifier on errors or timeout. Neither model can produce arbitrary links, executable actions or new claims. Answers and action parameters come from `src/archive/curator.ts`.
+The client posts the current question and up to three recent exchanges to `/api/sillage`. The server uses the existing server-only `OPENAI_API_KEY` to generate a short answer with GPT-5.4 mini. The Responses API request sets `store: false`. Only selected published profile fields and archive copy are supplied as reference material. The model may suggest one destination from a fixed list. Navigation parameters are resolved locally and require a click. No model-provided HTML or links are rendered.
+
+The page keeps up to 14 exchanges in memory. Clear chat cancels the active request and removes local history. Only fragrance and existing archive preferences use local storage. Each warm server instance allows 10 requests per IP and 120 requests in total per 15 minutes. These limits reset on cold starts and do not enforce a deployment-wide spending cap. The route limits request size, history, duration and generated tokens.
+
+If the server is unavailable or rate limited, a labelled local fallback matches questions to reviewed answers on the device. It uses the bundled neural classifier and, where already available, the browser’s Prompt API. It never downloads a browser model.
 
 To update the classifier, edit the bilingual examples in `scripts/train-sillage.mjs`, run `node scripts/train-sillage.mjs`, then run `npm run test:ci`. Commit the regenerated `src/archive/intent.json` with the examples. No visitor text is used for training.
 

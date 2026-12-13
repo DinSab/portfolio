@@ -1,4 +1,5 @@
 import { classify, interpret } from './inference';
+import { isCompletion, maxHistory, maxQuestion, type Exchange } from './chat-contract';
 
 export type Action =
   | { kind: 'openProject'; project: 'portfolio' | 'navbar' | 'archive' }
@@ -198,6 +199,41 @@ const records = {
     'Din kontaktieren',
     { kind: 'openContact' },
   ],
+  aiFit: [
+    'Din could be a good fit if you need to add AI features to a web app. This archive integrates OpenAI with a local fallback. Din also built a React and TypeScript reporting tool at St.Galler Kantonalbank. His public projects don’t establish experience training or running large models in production.',
+    'Din könnte gut passen, wenn ihr KI in eine Webanwendung integrieren wollt. Sillage kombiniert eine OpenAI-Anbindung mit einem lokalen Modell für Ausfälle. Bei der St.Galler Kantonalbank entwickelte Din ein Reporting-Tool mit React und TypeScript. Erfahrung mit dem Training oder Betrieb grosser Modelle im Produktiveinsatz ist öffentlich nicht belegt.',
+    'Discuss the role with Din',
+    'Mit Din über die Stelle sprechen',
+    { kind: 'openContact' },
+  ],
+  aiWork: [
+    'This chat is one example. Sillage connects to OpenAI through a server endpoint. When the service is unavailable, a small neural network in the browser matches German and English questions to reviewed answers. The portfolio repository includes the training script and tests.',
+    'Ein Beispiel ist dieser Chat. Sillage bindet OpenAI über den Server an. Bei einem Ausfall ordnet ein kleines neuronales Netz im Browser deutsche und englische Fragen geprüften Antworten zu. Das Trainingsskript und die Tests findest du im Quellcode des Portfolios.',
+    'Find the portfolio source',
+    'Zum Portfolio-Quellcode',
+    chapter(2),
+  ],
+  modelOps: [
+    'Din’s portfolio includes a small neural network trained to classify questions in this chat. It runs locally in the browser. I can’t verify experience training, deploying or monitoring large language models at scale from his public work. Ask Din for a project that matches your requirements.',
+    'Dins Portfolio enthält ein kleines neuronales Netz, das für die Zuordnung von Chatfragen trainiert wurde. Es läuft lokal im Browser. Erfahrung mit dem Training, der Bereitstellung oder der Überwachung grosser Sprachmodelle im Produktivbetrieb kann ich anhand seiner öffentlichen Arbeit nicht bestätigen. Frag Din nach einem vergleichbaren Projekt.',
+    'Ask Din about your requirements',
+    'Anforderungen mit Din besprechen',
+    { kind: 'openContact' },
+  ],
+  webFit: [
+    'Din’s strongest documented fit is a junior role building web interfaces with React and TypeScript. At St.Galler Kantonalbank he built an internal reporting interface with Chart.js and contributed to an admin tool. At Mystery Vision he worked on a Shopify storefront.',
+    'Am besten belegt ist Dins Eignung für eine Junior-Stelle in der Webentwicklung mit React und TypeScript. Bei der St.Galler Kantonalbank entwickelte er eine Reporting-Oberfläche mit Chart.js und arbeitete an einem Admin-Tool mit. Bei Mystery Vision passte er einen Shopify-Shop an.',
+    'Explore his experience',
+    'Berufserfahrung ansehen',
+    { kind: 'showExperience' },
+  ],
+  roleFit: [
+    'What would Din be responsible for in this role? His public work covers React and TypeScript interfaces, internal reporting and an AI feature in this portfolio. Tell me which part of the job matters most.',
+    'Welche Aufgabe soll Din in der Rolle übernehmen? Seine öffentlichen Projekte zeigen Oberflächen mit React und TypeScript, internes Reporting und eine KI-Funktion in diesem Portfolio. Welche Anforderung ist euch besonders wichtig?',
+    'Discuss the role with Din',
+    'Mit Din über die Stelle sprechen',
+    { kind: 'openContact' },
+  ],
   notes: [
     'Selected Work opens with three citrus notes. Bergamot leads to the portfolio, lemon zest to Sticky Navbar and mandarin to the archive itself. Saffron, cedarwood and cardamom follow, then vanilla and amber.',
     'Die Projekte eröffnen das Archiv mit drei Zitrusnoten. Bergamotte führt zum Portfolio, Zitronenzeste zu Sticky Navbar und Mandarine zum Archiv selbst. Es folgen Safran, Zedernholz und Kardamom, dann Vanille und Amber.',
@@ -255,6 +291,10 @@ const nextTopic: Partial<Record<Topic, Topic>> = {
   skills: 'particles',
   education: 'experience',
   availability: 'contact',
+  aiFit: 'aiWork',
+  aiWork: 'modelOps',
+  webFit: 'bank',
+  modelOps: 'aiWork',
   languages: 'tour',
   overview: 'projects',
   assistant: 'overview',
@@ -290,20 +330,69 @@ function german(q: string, english: boolean) {
   )
     return true;
   if (
-    /\b(who|the|how|what|show|where|tell|which|about|why|when|can|does|please|his|you|take|english)\b/i.test(
+    /\b(who|the|how|what|show|where|tell|which|about|why|when|can|does|please|his|you|take|english|is|would|could|should|we|our|looking)\b/i.test(
       q,
     )
   )
     return false;
   return (
     !english ||
+    /\b(wir|suchen|suche|passt|geeignet|stelle|eignet|unsere|unser|entwickler|einstellen|integrieren|dafür)\b/i.test(
+      q,
+    ) ||
     /\b(der|die|das|du|ich|er|ist|mir|mich|ausbildung|projekte|erfahrung|duft|schmuck|stimme|kontakt|beruf|berufserfahrung|hallo|autos|flakon|programmiersprachen|erfahrungen|beruflich|fähigkeiten|schulbildung|laufbahn|deutsch|arbeit|sprachen|praktikum|schule|hobbys|ki|kenntnisse|interessen|spricht|technik|programmieren)\b|[äöüß]/i.test(
       q,
     )
   );
 }
+// The subject (AI, web, model operations) and question (fit, evidence, contact)
+// are independent. Keep either model from confusing an AI job with the guide itself.
+function resolveTopic(q: string, previous: Topic | undefined, key: string): Topic | undefined {
+  const hiring =
+    /\b(fit|suitable|suitability|role|position|candidate|hire|hiring|qualified|looking for|recommend|stellenangebot|rolle|stelle|geeignet|eignet|passt|einstellen|kandidat|suchen|suche)\b/i.test(
+      q,
+    );
+  const ai =
+    /\b(ai|ki|ml|llms?|chatbots?|chatgpt|mlops|machine learning|artificial intelligence|künstlich\w* intelligenz|maschinelles lernen|sprachmodelle?|language models?|ki(?:entwickler|integration|modell\w*))\b/i.test(
+      q,
+    );
+  const web =
+    /\b(front[ -]?end|full[ -]?stack|react|typescript|next\.?js|web|websites?|webentwickl\w*|webanwendung\w*)\b/i.test(
+      q,
+    );
+  const ops =
+    /\b(mlops|fine[ -]?tun\w*|training|train|trainieren|trainiert|modelltraining|produkt\w*betrieb|at scale|in production|from scratch)\b/i.test(
+      q,
+    );
+  const aiContext = previous === 'aiFit' || previous === 'aiWork' || previous === 'modelOps';
+  const jobContext = aiContext || previous === 'webFit' || previous === 'roleFit';
+  const evidence = /\b(examples?|evidence|proof|beispiel\w*|beleg\w*|nachweis\w*)\b/i.test(q);
+  if (jobContext && /\b(contact|reach him|get in touch|kontakt\w*|erreichen|anschreiben)\b/i.test(q))
+    return 'contact';
+  if (jobContext && /\b(available|availability|verfügbar\w*|start date|anfangen)\b/i.test(q))
+    return 'availability';
+  if ((ai || aiContext || /\bmodels?\b/i.test(q)) && ops) return 'modelOps';
+  if (ai && (hiring || /\b(integrate|embed|add|einbauen|integrieren|einbinden)\b/i.test(q))) return 'aiFit';
+  if (web && (hiring || (jobContext && !ai && !evidence))) return 'webFit';
+  if (aiContext && evidence && !web) return 'aiWork';
+  if (previous === 'webFit' && evidence && !ai) return 'bank';
+  if (previous === 'roleFit' && ai) return 'aiFit';
+  if (ai && /\b(experience|projects?|erfahrung\w*|projekte?|built|umgesetzt)\b/i.test(q)) return 'aiWork';
+  if (
+    key === 'assistant' &&
+    !/\b(sillage|chat|chatbot|assistant|assistent|you|your|du|dein\w*|privacy|datenschutz)\b/i.test(q)
+  ) {
+    return ai ? 'automation' : undefined;
+  }
+  // A generic hiring question needs a clarification before assuming a speciality.
+  if ((key === 'webFit' && !web) || (key === 'aiFit' && !ai)) return hiring ? 'roleFit' : undefined;
+  if (key === 'aiWork' && !ai && !aiContext && !/\bsillage\b/i.test(q)) return undefined;
+  if (key === 'modelOps' && !ai && !ops && !aiContext) return undefined;
+  return known(key) ? key : undefined;
+}
+
 export async function response(input: string, english: boolean, last?: Topic, signal?: AbortSignal) {
-  const q = input.trim().slice(0, 280);
+  const q = input.trim().slice(0, maxQuestion);
   const de = german(q, english);
   const previous = known(last) ? last : undefined;
   let topic: Topic | undefined, detail: string | undefined;
@@ -319,8 +408,7 @@ export async function response(input: string, english: boolean, last?: Topic, si
       // A ready browser model can resolve paraphrases against the public catalogue.
       // Only allowlisted identifiers are accepted. Generated prose never reaches the DOM.
       const choice = await interpret(q, de, previous, catalog, signal);
-      const key = choice ?? local;
-      if (known(key)) topic = key;
+      topic = resolveTopic(q, previous, choice ?? local);
     }
   }
   const item = topic ? records[topic] : undefined;
@@ -337,4 +425,56 @@ export async function response(input: string, english: boolean, last?: Topic, si
     label: item?.[de ? 3 : 2],
     action: item?.[4],
   };
+}
+
+// Chat directly with the model. The local classifier only runs on an outage or limit.
+export async function askSillage(
+  input: string,
+  english: boolean,
+  recent: Exchange[],
+  previous: Topic | undefined,
+  signal: AbortSignal,
+) {
+  const question = input.trim().slice(0, maxQuestion);
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  signal.addEventListener('abort', cancel, { once: true });
+  const timeout = setTimeout(cancel, 17000);
+  let source: 'offline' | 'limit' = 'offline';
+  try {
+    const result = await fetch('/api/sillage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        question,
+        language: english ? 'en' : 'de',
+        history: recent.slice(-maxHistory),
+      }),
+    });
+    if (result.status === 429) source = 'limit';
+    if (result.ok) {
+      const data: unknown = await result.json();
+      if (isCompletion(data)) {
+        const de = data.language === 'de';
+        const topic = known(data.destination) ? data.destination : undefined;
+        const item = topic ? records[topic] : undefined;
+        return {
+          source: 'openai' as const,
+          topic,
+          de,
+          answer: data.answer.trim(),
+          label: item?.[de ? 3 : 2],
+          action: item?.[4],
+        };
+      }
+    }
+  } catch {
+    // Connection failure or timeout. Leave the public archive usable.
+  } finally {
+    clearTimeout(timeout);
+    signal.removeEventListener('abort', cancel);
+  }
+  if (signal.aborted) return;
+  return { ...(await response(question, english, previous, signal)), source };
 }

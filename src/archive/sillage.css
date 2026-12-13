@@ -124,7 +124,7 @@ body[data-flacon="center"]:is([data-state=index],[data-state=detail]):not(.tour)
  #salon .question{font-size:29px}
 }
 @media(max-height:600px){
- #mast p,#imprint{display:none}
+ #mast p{display:none}
  #ask{padding:2px 3px 2px 13px}
  #salon #brand{font-size:35px;margin:2px 0}
  #salon #mast{padding-bottom:5px}
@@ -155,7 +155,7 @@ body:has(#salon[open]) .control,body:has(#salon[open]) #voiceTools{opacity:.25}
 #signature{min-width:44px;justify-content:center}
 #vial{transition:filter .3s}
 @media(max-height:580px){#salon #imprint{display:flex;min-height:25px}#salon #erase{min-height:25px}}
-@media(max-height:470px) and (orientation:landscape){#salon #notice{display:none} #salon.refilling #residue{top:64%} #salon.refilling #residue h2{font-size:24px;margin:0} #salon.refilling #residue span{display:none}}
+@media(max-height:470px) and (orientation:landscape){ #salon.refilling #residue{top:64%} #salon.refilling #residue h2{font-size:24px;margin:0} #salon.refilling #residue span{display:none}}
 @media(prefers-reduced-motion:reduce){#signature,#salon *{transition:none!important}}
 
 /* Leave the original slide-in animation to Direct mode. */
@@ -227,3 +227,9 @@ body[data-flacon="center"] #access:has(#topUp:not([hidden])) #topUp{left:calc(10
 body.still #signature,body.still #salon *{transition:none!important}
 #dialogue .question{overflow-wrap:anywhere}
 #send:disabled{opacity:.55;cursor:wait}
+
+#history .turn p{overflow-wrap:anywhere;white-space:pre-line}
+#history .who[data-source]:not([data-source=openai]){letter-spacing:.085em}
+#notice{line-height:1.35}
+
+#salon #dialogue .question.long{font-size:clamp(23px,min(2.1vw,3.45vh),36px);line-height:1.13}
