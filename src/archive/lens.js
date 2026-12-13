@@ -100,24 +100,22 @@ void main(){
  float slope=abs(N.y);
  // Intersection of the viewing ray with the front and rear walls of the liquid chamber.
  vec2 depths=cylinder(p,ray,.966);
- vec3 q=p+ray*depths.x,back=p+ray*depths.y;
- // Sample the near and far contact lines along the refracted viewing ray.
+ vec3 q=p+ray*depths.x;
+ // Front view: only the near wall defines the visible liquid level.
  float wave=surfaceHeight(q.xz);
  float line=1.212+wave-q.y,heel=q.y-.268;
- float rear=1.212+surfaceHeight(back.xz)-back.y;
  float liquid=smoothstep(-.004,.006,line)*smoothstep(.0,.017,heel);
  float depth=max(0.,depths.y-depths.x);
  float key=.5+.5*cos(.66*clock);
  float k=.036+.045*g(u+.42,.36)+.049*g(u-.63,.29);
  vec3 col=vec3(.014,.014,.019)+silver*(k*.55+.018*g(y-1.51,.94));
- // Amber transmission and the thin bright return from the far meniscus.
+ // Amber transmission through the full depth of the chamber.
  vec3 light=vec3(1.,.75,.36)*exp(-vec3(.58,1.16,2.57)*depth);
  float beam=.52+.57*g(u+.48,.24)+.38*g(u-.71,.19)+.29*g(phi+.24,.17);
  vec3 amber=light*beam*(.12+.47*exp(-max(line,0.)*2.1)+.51*g(heel-.077,.149));
  amber+=vec3(.06,.027,.004)+honey*(.12*g(ax-.83,.069)+.38*g(ax-.893,.016))*g(y-.62,.53);
  col=mix(col,amber,liquid);
  col+=honey*(.1*g(line,.026)+.47*edge(line,.006)+.11*edge(line-.019,.007))*(.46+.39*ax+.16*sin(11.*x));
- col+=honey*(.061*g(rear,.023)+.105*edge(rear,.005))*(.43+.53*ax);
  float haze=.062*g(line-.13,.164)+.035*g(heel-.08,.13);
  col+=vec3(.95,.45,.13)*haze;
  // Reflected studio panels wrap around the cylinder and the shoulder.
@@ -184,16 +182,11 @@ void main(){
    juice-=vec3(.014,.072,.033)*depth*g(heel-.55,.41);
    juice+=vec3(.018,.162,.11)*g(line,.24);
    juice+=vec3(.018,.135,.075)*g(u+.7,.075);
-   vec3 bandGlass=mix(air,vec3(1.,.693,.339),.53+.34*sun);
-   float surface=smoothstep(-.016,.012,max(line,rear))*(1.-smoothstep(-.008,.008,min(line,rear)));
    col=mix(air,juice,liquid);
-   col=mix(col,bandGlass,surface*.91);
-   col+=surface*vec3(.03,.11,.11)*cos(x*6.2+wave*11.);
    col+=silver*(.087*g(u-.25,.065)+.054*g(u+.564,.046))*liquid;
    col-=vec3(.02,.12,.035)*g(heel-.05,.068)*g(x-.06,.58);
-   col+=vec3(.12,.10,.024)*surface*g(u+.63,.23);
-   col+=silver*(.76*edge(line,.008)+.21*edge(rear,.007))*(.35+.5*sun);
-   col-=vec3(.07,.205,.146)*(.75*edge(line-.015,.009)+.46*edge(rear+.012,.01));
+   col+=silver*.76*edge(line,.008)*(.35+.5*sun);
+   col-=vec3(.07,.205,.146)*.75*edge(line-.015,.009);
    col+=silver*.56*edge(line+.01,.006)*g(x+.32,.3);
    col+=vec3(.05,.06,.052)*g(heel+.019,.05);
    vec3 clearBase=mix(vec3(.999,.86,.724),vec3(.50,.745,.748),g(x-.65,.34));
