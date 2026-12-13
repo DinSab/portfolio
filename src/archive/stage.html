@@ -1,0 +1,55 @@
+<main>
+<div id="stage" aria-hidden="true"></div>
+<button id="bottle" aria-label="Press the bottle to reveal the portfolio" aria-describedby="hint"></button>
+<div id="hint">Press to release</div>
+<div id="identity" hidden>
+<div class="chapter"><i></i>Top notes<i></i></div>
+<h1 tabindex="-1">Din Sabic</h1>
+<p>Software Developer <span>·</span> St. Gallen, Switzerland</p>
+</div>
+<div id="trace" aria-hidden="true" hidden></div>
+<div id="prologue" hidden aria-live="polite"></div>
+<nav id="nodes" aria-label="Sillage" hidden></nav>
+<button id="return" class="control" hidden><svg viewBox="0 0 20 20"><path d="M18 10H2m6-6-6 6 6 6"/></svg> Sillage</button>
+<section id="world" aria-label="Inside the note" hidden>
+ <div id="touch" aria-hidden="true"></div>
+ <div id="atoms" role="group" aria-label="Explore three details"></div>
+ <div id="reading">
+  <div class="kicker"><span id="noteName"></span><i></i><span id="area"></span></div>
+  <div id="words" aria-live="polite" aria-atomic="true"></div>
+  <div id="steps">
+   <button id="prev" aria-label="Previous detail"><svg viewBox="0 0 20 20"><path d="M18 10H2m6-6-6 6 6 6"/></svg></button>
+   <span id="counter"></span>
+   <button id="next" aria-label="Next detail"><svg viewBox="0 0 20 20"><path d="M2 10h16m-6-6 6 6-6 6"/></svg></button>
+  </div>
+ </div>
+</section>
+
+
+<div id="voiceTools" hidden>
+<div id="speechLocale" role="group" aria-label="Narration language">
+ <button data-lang="en" aria-label="English" lang="en">EN</button><i></i><button data-lang="de" aria-label="Deutsch" lang="de">DE</button>
+</div>
+<button id="cc" aria-label="Captions" aria-pressed="true"><span>CC</span></button>
+</div>
+<button class="control" id="director" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg><span><span id="modeLabel">Director mode</span><small id="playHint">Play · Din’s AI voice</small></span></button>
+<button class="control" id="exit" hidden><svg viewBox="0 0 20 20"><path d="M4 4l12 12M4 16 16 4"/></svg>End tour</button>
+<button id="warning" hidden>Director mode in <b id="seconds">5</b>s <span>Cancel</span></button>
+<section id="transport" aria-label="Director mode" hidden>
+ <div id="legend"><span>Director mode</span><span id="voiceCredit">Din’s AI voice</span></div>
+ <div id="controls">
+  <button id="tourPrev" aria-label="Previous note"><svg viewBox="0 0 20 20"><path d="M15 4l-8 6 8 6M4 4v12"/></svg></button>
+  <button id="tourPlay" aria-label="Pause tour"><svg viewBox="0 0 20 20"><path d="M7 4v12m6-12v12"/></svg></button>
+  <button id="tourNext" aria-label="Next note"><svg viewBox="0 0 20 20"><path d="M5 4l8 6-8 6M16 4v12"/></svg></button>
+ </div>
+ <div id="marks" role="group" aria-label="Jump to a note"></div><span id="chapterId"></span>
+</section>
+<button id="direct" class="control">Direct mode <svg viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
+<button id="skip" class="control" hidden>Skip motion <svg viewBox="0 0 20 20"><path d="m5 4 7 6-7 6zm10 0v12"/></svg></button>
+<button id="reset" class="control" hidden><svg viewBox="0 0 20 20"><path d="M4 9a6.5 6.5 0 1 1 .6 5M4 3v6h6"/></svg>Replay</button>
+<button id="sound" class="control" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 22 20"><path d="M2 8v4m4-8v12m4-10v8m4-12v16m4-11v6"/></svg><span>Sound off</span></button>
+<button id="pause" class="control" aria-pressed="false" aria-label="Pause motion"><svg viewBox="0 0 20 20"><path d="M7 4v12m6-12v12"/></svg></button>
+</main>
+<dialog id="panel" aria-labelledby="title">
+<button id="close" class="control" autofocus>Close <svg viewBox="0 0 20 20"><path d="m4 4 12 12M4 16 16 4"/></svg></button>
+<article></article></dialog>

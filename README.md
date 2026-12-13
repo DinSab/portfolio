@@ -1,16 +1,15 @@
-<div align="center">
+# DIN / ARCHIVE
 
-# Portfolio
+[Explore the portfolio](https://www.din-sabic.ch/) through five fragrance notes. Press the bottle to explore by hand or choose Director Mode for a narrated tour. English is the default. [Start with German narration](https://www.din-sabic.ch/?lang=de) or switch languages during the tour.
 
-Modern personal portfolio built with Next.js, TypeScript and SCSS. Clean UI, fast performance, and a simple content model to keep your projects and profile easy to update.
+## Interactive portfolio
 
-</div>
+- The Next.js home page renders the stage from `src/archive/stage.html`. The browser loads the Three.js scene through `src/app/ArchiveBoot.tsx`.
+- The scene, particles and interactions live in `src/archive/`. Director Mode uses timing data from `src/archive/voice/` and requests the selected audio from `public/archive/audio/` on demand.
+- Keep recordings and model files outside the public site. Only the final MP3 tracks belong in the release.
+- The [classic portfolio](https://www.din-sabic.ch/classic) remains available with its original sections. Old section links redirect to it.
 
-## Overview
-
-This app showcases skills, projects, and contact info with a responsive layout. Content lives in a single TypeScript file for quick edits, and styles use modular SCSS with a small variables layer. An API route (`/api/chat`) is scaffolded for a future chatbot integration.
-
-## Features
+## Classic portfolio
 
 - Responsive layout with `Navbar`, `Section`, `ProjectCard`, and `Footer` components
 - Centralized content config in `src/content/portfolio.ts`
@@ -33,7 +32,8 @@ This app showcases skills, projects, and contact info with a responsive layout. 
 src/
 	app/
 		layout.tsx        # App shell (metadata, layout)
-		page.tsx          # Home page
+		page.tsx          # DIN / ARCHIVE
+		classic/page.tsx  # Classic portfolio
 		api/
 			chat/route.ts   # POST /api/chat (stub)
 	components/         # UI components (Navbar, Footer, etc.)

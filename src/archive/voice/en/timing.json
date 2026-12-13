@@ -1,0 +1,82 @@
+[
+  {
+    "lines": [
+      "I’m Din, a software developer in St. Gallen, Switzerland.",
+      "I’ve composed this portfolio like a fragrance.",
+      "Five notes, from the first flash of citrus to the warmth of amber.",
+      "Take a breath."
+    ],
+    "cues": [
+      0.0,
+      5.081,
+      8.2677,
+      14.0569
+    ],
+    "length": 15.3504
+  },
+  {
+    "lines": [
+      "Twist a lemon peel and you get a flash of citrus. That’s the top note.",
+      "In Selected Work, look for a tiny line under the menu.",
+      "As you scroll, it glides to the next section. I wanted you to feel where you were before you even read the title."
+    ],
+    "cues": [
+      0.0,
+      5.4221,
+      9.3537
+    ],
+    "length": 16.0925
+  },
+  {
+    "lines": [
+      "Saffron is at the heart of this fragrance. A few threads change the colour of everything around them.",
+      "At the bank, I worked on an internal reporting tool. A small change in a chart could change what caught your eye first.",
+      "That’s a question I still ask. Where will someone look first?"
+    ],
+    "cues": [
+      0.0,
+      6.8452,
+      14.2933
+    ],
+    "length": 18.2826
+  },
+  {
+    "lines": [
+      "Cedarwood gives a fragrance structure. Here, that structure is hidden in the mist.",
+      "Each droplet leaves the bottle at a slightly different angle and speed.",
+      "Move your hand across the trail. The particles part, then slowly find their way back."
+    ],
+    "cues": [
+      0.0,
+      5.6217,
+      10.9585
+    ],
+    "length": 17.2938
+  },
+  {
+    "lines": [
+      "Crack open a cardamom pod. Something that small can still surprise you.",
+      "Take two words. Next Friday. You and I might be thinking of different dates.",
+      "Before an assistant books anything, I’d want it to show me the date it has in mind."
+    ],
+    "cues": [
+      0.0,
+      5.6422,
+      11.531
+    ],
+    "length": 17.3564
+  },
+  {
+    "lines": [
+      "Hours later, the citrus is gone. Vanilla and amber are still there on your sleeve.",
+      "That’s my favourite part of a fragrance. You’ve almost forgotten it, then a small movement brings it back.",
+      "Try the trail once more. This time, leave a little of it behind."
+    ],
+    "cues": [
+      0.0,
+      5.5956,
+      12.5455
+    ],
+    "length": 17.6316
+  }
+]

@@ -1,39 +1,38 @@
-import styles from "@/styles/page.module.scss";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import MeSection from "@/components/MeSection";
-import HeroIntro from "@/components/HeroIntro";
-import ChatSection from "@/components/Chat";
-import AboutMeSection from "@/components/AboutMeSection";
-import WorkExperienceTimeline from "@/components/WorkExperienceTimeline";
-import SkillsSection from "@/components/SkillsSection";
-import SpotifySection from "@/components/SpotifySection";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { Metadata, Viewport } from "next";
+import ArchiveBoot from "./ArchiveBoot";
+import "../archive/style.css";
+import "../archive/director.css";
+
+export const metadata: Metadata = {
+  title: "Din Sabic — DIN / ARCHIVE",
+  description: "Software developer in St. Gallen, Switzerland. Explore my projects and experience through five fragrance notes, with an optional narrated tour in English or German.",
+  alternates: { canonical: "https://www.din-sabic.ch/" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#070707",
+  viewportFit: "cover",
+};
+
+// Build-time, repository-owned markup. Only the archive runtime mutates this tree.
+const stage = readFileSync(join(process.cwd(), "src/archive/stage.html"), "utf8");
 
 export default function Page() {
   return (
     <>
-    <div className={styles.macbg}></div>
-    <div className={styles.page}>
-      <Navbar />
-
-      <main className={styles.main}>
-        <MeSection id="home">
-          <HeroIntro />
-        </MeSection>
-
-        <ChatSection id="chat" />
-
-        <AboutMeSection/>
-
-        <WorkExperienceTimeline />
-
-        <SkillsSection />
-
-        <SpotifySection/>
-      </main>
-
-      <Footer />
-    </div>
-  </>
+      <div id="archive" dangerouslySetInnerHTML={{ __html: stage }} />
+      <ArchiveBoot />
+      <noscript>
+        <div id="archiveFallback">
+          <h1>Din Sabic</h1>
+          <p>Software Developer · St. Gallen, Switzerland</p>
+          <a href="/classic">Projects and experience</a>
+          <a href="https://github.com/DinSab">GitHub</a>
+          <a href="https://www.linkedin.com/in/din-sabic/">LinkedIn</a>
+        </div>
+      </noscript>
+    </>
   );
 }

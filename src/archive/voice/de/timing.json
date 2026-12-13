@@ -1,0 +1,82 @@
+[
+  {
+    "lines": [
+      "Hoi, ich bin Din. Ich arbeite als Softwareentwickler in St. Gallen, in der Schweiz.",
+      "Ich habe mein Portfolio wie einen Duft komponiert.",
+      "Fünf Noten. Von der frischen Zitrone bis zum warmen Amber.",
+      "Atme einmal tief ein."
+    ],
+    "cues": [
+      0.0,
+      5.0921,
+      8.0778,
+      12.8671
+    ],
+    "length": 15.3248
+  },
+  {
+    "lines": [
+      "Wenn du die Schale einer Zitrone drehst, riechst du sofort diese Frische. Sie ist der erste Eindruck eines Duftes.",
+      "Schau bei meinen Projekten auf die feine Linie unter dem Menü.",
+      "Beim Scrollen gleitet sie zum nächsten Abschnitt. Ich wollte, dass du spürst, wo du bist, bevor du den Titel liest."
+    ],
+    "cues": [
+      0.0,
+      6.6902,
+      10.0616
+    ],
+    "length": 15.7438
+  },
+  {
+    "lines": [
+      "Safran ist das Herz dieses Duftes. Schon ein paar Fäden verändern die Farbe von allem, was sie berühren.",
+      "Bei der Bank habe ich an einem Programm für interne Berichte gearbeitet. Eine kleine Änderung im Diagramm konnte den Blick ganz woanders hinlenken.",
+      "Die Frage stelle ich mir bis heute. Wo schaut jemand zuerst hin?"
+    ],
+    "cues": [
+      0.0,
+      6.3024,
+      14.7128
+    ],
+    "length": 18.1475
+  },
+  {
+    "lines": [
+      "Zedernholz gibt einem Duft Struktur. Hier steckt diese Struktur im Nebel.",
+      "Jeder Tropfen verlässt den Flakon in einem etwas anderen Winkel und mit einer anderen Geschwindigkeit.",
+      "Streich einmal durch die Duftspur. Die Teilchen weichen aus und finden langsam wieder zusammen."
+    ],
+    "cues": [
+      0.0,
+      4.7504,
+      9.9389
+    ],
+    "length": 15.3519
+  },
+  {
+    "lines": [
+      "Brich eine Kardamomkapsel auf. Erstaunlich, wie viel in so etwas Kleinem steckt.",
+      "Was heisst für dich nächster Freitag? Vielleicht denken wir gerade an zwei verschiedene Tage.",
+      "Bevor ein Assistent etwas bucht, möchte ich sehen, welches Datum er meint."
+    ],
+    "cues": [
+      0.0,
+      4.4356,
+      9.103
+    ],
+    "length": 14.2358
+  },
+  {
+    "lines": [
+      "Stunden später ist die Zitrone verflogen. Auf deinem Ärmel riechst du noch Vanille und Amber.",
+      "Das liebe ich an einem Duft. Du hast ihn fast vergessen, und dann reicht eine kleine Bewegung und er ist wieder da.",
+      "Streich noch einmal durch die Duftspur. Und lass diesmal ein bisschen von dir zurück."
+    ],
+    "cues": [
+      0.0,
+      5.7434,
+      12.0756
+    ],
+    "length": 16.0788
+  }
+]
