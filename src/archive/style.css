@@ -182,3 +182,49 @@ body:not([data-state]) #stage {background:#070707 url(/archive/poster.webp) cent
 body:not([data-state]) #bottle {pointer-events:none}
 #archiveFallback {position:fixed;inset:0;display:grid;align-content:center;justify-items:center;gap:18px;padding:24px;color:#f1ede7;background:#070707;text-align:center;z-index:15}
 #archiveFallback a{color:var(--warm);padding:10px;text-decoration:underline}
+
+/* The original pause icon stays in place while motion is running. */
+#motionSettings.asking{
+ position:absolute;right:var(--pad);bottom:max(3.5vh,env(safe-area-inset-bottom));
+ display:grid;grid-template-columns:1fr 1.15fr;gap:12px;width:276px;padding:21px 20px 15px;
+ border:1px solid #5c4932;border-radius:15px;background:linear-gradient(130deg,#201a13fa,#0e0d0cfa 80%);
+ box-shadow:0 12px 36px #0006;isolation:isolate
+}
+#motionQuestion{grid-column:1/-1}
+#motionReason{justify-content:flex-start;font-size:9px;letter-spacing:.19em;gap:9px}
+#motionReason:before{content:"";width:19px;height:1px;background:currentColor}
+#motionAsk{font:26px/1.12 Instrument,serif;letter-spacing:-.015em;margin-top:8px}
+#motionDecline{min-height:44px;color:#cec4b7;font-size:12px;letter-spacing:.02em}
+#motionDecline:hover{color:#fff}
+.still #pause{margin:0;width:auto;gap:6px;white-space:nowrap}
+.still #pause svg{width:16px;stroke-width:1.5;fill:currentColor}
+#motionSettings.asking #pause{
+ position:static;min-height:44px;border-radius:24px;background:var(--warm);color:#20160b;font-weight:500
+}
+#motionSettings.asking #pause:hover{background:#ffdbab}
+@media(max-width:430px){
+ .still #pause{font-size:10px;gap:3px}
+ .still[data-state=index] #pause{flex-direction:column;gap:1px;font-size:9px}
+}
+@media(max-width:930px){
+ #motionSettings.asking{
+  right:0;bottom:0;width:100%;padding:14px var(--pad) max(10px,env(safe-area-inset-bottom));
+  grid-template-columns:1fr auto auto auto;gap:6px 16px;align-items:center;
+  border:0;border-radius:0;box-shadow:none;background:linear-gradient(0deg,#090807 50%,transparent);
+  pointer-events:none
+ }
+ #motionSettings.asking button{pointer-events:auto;padding:0 15px;font-size:12px}
+ #motionSettings.asking #motionQuestion{grid-column:2}
+ #motionAsk{margin:0;font-size:22px}
+ #motionReason,body:has(#motionSettings.asking) #hint{display:none}
+ #motionDecline{grid-column:3;grid-row:1}
+ #motionSettings.asking #pause{grid-column:4;grid-row:1}
+ body:has(#motionSettings.asking) #sound{z-index:1;bottom:max(10px,env(safe-area-inset-bottom))}
+}
+@media(max-width:650px){
+ #motionSettings.asking{grid-template-columns:1fr auto auto;gap:6px 9px}
+ #motionSettings.asking #motionQuestion{grid-column:1/-1;text-align:center}
+ #motionDecline{grid-column:2;grid-row:2}
+ #motionSettings.asking #pause{grid-column:3;grid-row:2}
+ #motionSettings.asking button{padding:0 12px;font-size:11px}
+}

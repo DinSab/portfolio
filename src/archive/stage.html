@@ -48,7 +48,14 @@
 <button id="skip" class="control" hidden>Skip motion <svg viewBox="0 0 20 20"><path d="m5 4 7 6-7 6zm10 0v12"/></svg></button>
 <button id="reset" class="control" hidden><svg viewBox="0 0 20 20"><path d="M4 9a6.5 6.5 0 1 1 .6 5M4 3v6h6"/></svg>Replay</button>
 <button id="sound" class="control" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 22 20"><path d="M2 8v4m4-8v12m4-10v8m4-12v16m4-11v6"/></svg><span>Sound off</span></button>
-<button id="pause" class="control" aria-pressed="false" aria-label="Pause motion"><svg viewBox="0 0 20 20"><path d="M7 4v12m6-12v12"/></svg></button>
+<div id="motionSettings" role="group" aria-label="Animations">
+ <div id="motionQuestion" hidden>
+  <div class="chapter" id="motionReason">Reduced motion</div>
+  <p id="motionAsk" aria-live="polite"></p>
+ </div>
+ <button id="motionDecline" hidden>Keep off</button>
+ <button id="pause" class="control" aria-pressed="false" aria-label="Pause motion"><svg viewBox="0 0 20 20"><path d="M7 4v12m6-12v12"/></svg><span hidden></span></button>
+</div>
 </main>
 <dialog id="panel" aria-labelledby="title">
 <button id="close" class="control" autofocus>Close <svg viewBox="0 0 20 20"><path d="m4 4 12 12M4 16 16 4"/></svg></button>

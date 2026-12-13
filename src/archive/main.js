@@ -27,8 +27,22 @@ const link=i=>'<a target="_blank" rel="noopener noreferrer" href="'+links[i][1]+
 const perf=window.__perf={state:'idle',frame:0,ready:false};
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 
+// Only remember an explicit answer for devices requesting reduced motion.
+const motionKey='din-archive.reduced-motion';
+const motionSettings=$('#motionSettings'),question=$('#motionQuestion'),decline=$('#motionDecline');
+function readMotion(){
+ try{return localStorage.getItem(motionKey)}catch{return null}
+}
+function saveMotion(value){
+ try{
+   if(value===null)localStorage.removeItem(motionKey);
+   else localStorage.setItem(motionKey,value)
+ }catch{ /* A private browser can still use the choice for this visit. */ }
+}
+const choice=motion.matches?readMotion():null;
+let askMotion=motion.matches&&choice===null;
 let queued=false,booting=false;
-let scene,state='idle',t=-1,time=0,hover=-1,inside=false,quiet=motion.matches,playing=false,lost=false,raf=0,prev=0,slow=0,init=true;
+let scene,state='idle',t=-1,time=0,hover=-1,inside=false,quiet=motion.matches&&choice!=='on',playing=false,lost=false,raf=0,prev=0,slow=0,init=true;
 const world=$('#world'),reading=$('#reading'),ret=$('#return'),touch=$('#touch');
 const d={id:-1,zoom:0,part:0,rx:0,ry:0,mobileY:180};
 let travel=0,direction=0,drag=null,held=null,rotX=0,rotY=0,over=null,lastBrush=-1e6;
@@ -145,11 +159,11 @@ function sync(){
  world.inert=!!direction||guided&&d.zoom<1;
  if(state!=='detail'){nav.style.opacity=identity.style.opacity='1';nav.style.transform='';drag=null}
 
+ if(guided||state!=='idle'||lost)askMotion=false;
  pause.hidden=guided||lost||state==='release';
- pause.setAttribute('aria-label',quiet?'Enable motion':'Pause motion');
+ motionUI();
  pause.setAttribute('aria-pressed',quiet);
  pause.querySelector('path').setAttribute('d',quiet?'M6 4l9 6-9 6z':'M7 4v12m6-12v12');
- pause.title=pause.getAttribute('aria-label');
 }
 function finish(focus=true){
  hush();state='index';t=4;sync();paint();
@@ -176,6 +190,12 @@ function restart(){
 reset.onclick=restart;
 document.addEventListener('keydown',e=>{
  if(panel.open||tour.active)return;
+ if(e.key==='Escape'&&!question.hidden){
+   const focused=motionSettings.contains(document.activeElement);
+   askMotion=false;motionUI();
+   if(focused)pause.focus({preventScroll:true});
+   return
+ }
  if(state==='detail'){
    if(e.key==='Escape')leave();
    if(e.key==='ArrowRight')select(d.part+1);
@@ -189,10 +209,40 @@ function setQuiet(value){
  if(state==='release'&&quiet)finish();
  sync();wake()
 }
-pause.onclick=()=>setQuiet(!quiet);
-motion.onchange=e=>setQuiet(e.matches);
+function motionUI(){
+ const de=tour.language==='de';
+ const ask=askMotion&&quiet&&!init&&!pause.hidden;
+ motionSettings.lang=de?'de':'en';
+ motionSettings.setAttribute('aria-label',de?'Animationen':'Animations');
+ motionSettings.classList.toggle('asking',ask);
+ question.hidden=decline.hidden=!ask;
+ $('#motionReason').textContent=de?'Bewegung reduziert':'Reduced motion';
+ $('#motionAsk').textContent=ask?(de?'Animationen aktivieren?':'Enable animations?'):'';
+ decline.textContent=de?'Nein, danke':'Keep off';
+ const label=pause.querySelector('span');
+ label.hidden=!quiet;
+ label.textContent=ask?(de?'Aktivieren':'Enable'):(de?'Animationen aus':'Motion off');
+ pause.setAttribute('aria-label',quiet?(de?'Animationen aktivieren':'Enable animations'):(de?'Animationen pausieren':'Pause motion'));
+ pause.title=pause.getAttribute('aria-label');
+}
+function chooseMotion(off){
+ askMotion=false;
+ if(motion.matches)saveMotion(off?'off':'on');
+ setQuiet(off)
+}
+pause.onclick=()=>chooseMotion(!quiet);
+decline.onclick=()=>{
+ chooseMotion(true);
+ pause.focus({preventScroll:true})
+};
+motion.onchange=e=>{
+ saveMotion(null);
+ askMotion=e.matches&&state==='idle'&&!tour.active;
+ setQuiet(e.matches)
+};
 let context=null,explicitMute=false,savedAudio=false,token=0;
 function soundUI(){
+ motionUI();
  const de=tour.language==='de',german=de&&tour.active;
  sound.setAttribute('aria-pressed',playing);
  const caption=playing?(german?'Ton an':'Sound on'):tour.active?(german?'Stimme an':'Hear voice'):'Sound off';
