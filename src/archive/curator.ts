@@ -66,15 +66,15 @@ const records = {
     { kind: 'openContact' },
   ],
   education: [
-    'Din’s public profile mentions an IMS background in application development. It doesn’t list a specific diploma.',
-    'Dins öffentliches Profil nennt einen IMS-Hintergrund mit Schwerpunkt Applikationsentwicklung. Ein konkreter Abschluss ist dort nicht angegeben.',
+    'In 2025, Din earned his Swiss Federal VET Diploma in IT (Informatiker EFZ, application development) and a Federal Vocational Baccalaureate in Business and Services. He now studies Business Information Systems at OST in St. Gallen.',
+    'Din hat 2025 die Ausbildung zum Informatiker EFZ in Applikationsentwicklung und die Berufsmaturität in Wirtschaft und Dienstleistungen, Typ Wirtschaft, abgeschlossen. Heute studiert er Wirtschaftsinformatik an der OST in St. Gallen.',
     'Show contact links',
     'Kontaktlinks zeigen',
     { kind: 'openContact' },
   ],
   bank: [
-    'At St.Galler Kantonalbank, Din built an internal reporting interface using React, TypeScript and Chart.js. He also worked on an admin interface.',
-    'Bei der St.Galler Kantonalbank entwickelte Din eine interne Reporting-Oberfläche mit React, TypeScript und Chart.js. Er arbeitete auch an einer Admin-Oberfläche mit.',
+    'During his internship at St.Galler Kantonalbank, Din built a LeanIX report using React, TypeScript and Chart.js. He also contributed to the admin interface of an internal web app.',
+    'Im Praktikum bei der St.Galler Kantonalbank entwickelte Din einen LeanIX-Bericht mit React, TypeScript und Chart.js. Ausserdem arbeitete er an der Admin-Oberfläche einer internen Webanwendung mit.',
     'Explore St.Galler Kantonalbank',
     'St.Galler Kantonalbank öffnen',
     chapter(1, 1),
@@ -143,11 +143,32 @@ const records = {
     chapter(2, 2),
   ],
   projects: [
-    'Two places to start are Din’s personal portfolio and Sticky Navbar. The first brings his work together. The second studies how a small detail can help you keep your place on a page.',
-    'Zwei gute Einstiegspunkte sind Dins Portfolio und Sticky Navbar. Das Portfolio bündelt seine Arbeit. Sticky Navbar zeigt, wie eine kleine Markierung beim Lesen Orientierung gibt.',
-    'Explore Selected Work',
-    'Projekte öffnen',
-    { kind: 'openProject', project: 'portfolio' },
+    'Din recently worked on this interactive portfolio with Sillage AI, SG-Live, a 3D map of St. Gallen, and Trevl, a travel planner he worked on with a hackathon team.',
+    'Zuletzt hat Din an diesem interaktiven Portfolio mit Sillage AI und an SG-Live gearbeitet, einer 3D-Karte von St. Gallen. Beim Hackathon hat er mit seinem Team die Reiseplanungs-App Trevl entwickelt.',
+    'Explore this archive',
+    'Dieses Archiv entdecken',
+    { kind: 'openProject', project: 'archive' },
+  ],
+  sgLive: [
+    'SG-Live is an interactive 3D map of St. Gallen. You can check parking availability, weather and roadworks. Bus and train positions are estimates.',
+    'SG-Live ist eine interaktive 3D-Karte von St. Gallen. Sie zeigt freie Parkplätze, Wetter und Baustellen. Die Positionen von Bussen und Zügen sind Schätzungen.',
+    'Ask Din about SG-Live',
+    'Din zu SG-Live kontaktieren',
+    { kind: 'openContact' },
+  ],
+  trevl: [
+    'Din worked on Trevl with a hackathon team. The app lets travellers plan a multi-city trip on a map and preview changes suggested in the chat before confirming them.',
+    'Trevl ist ein Hackathon-Projekt von Din und seinem Team. Mit der App kannst du eine Reise mit mehreren Städten auf einer Karte planen. Änderungen aus dem Chat siehst du als Vorschau, bevor du sie übernimmst.',
+    'Ask Din about Trevl',
+    'Din zu Trevl kontaktieren',
+    { kind: 'openContact' },
+  ],
+  problemSolving: [
+    'Din sees problem solving as his biggest strength. When one approach fails, he tries a different method or tool. At St.Galler Kantonalbank, he built a working report in LeanIX, which was new to his team.',
+    'Din sieht seine Stärke darin, bei einem Problem den Ansatz zu wechseln, wenn er mit einem Werkzeug oder einer Methode nicht weiterkommt. Bei der St.Galler Kantonalbank hat er sich ins LeanIX-Reporting eingearbeitet und einen Bericht umgesetzt, obwohl das Thema für sein Team neu war.',
+    'Explore his work at the bank',
+    'Zum Praktikum bei der Bank',
+    chapter(1, 1),
   ],
   interests: [
     'Din’s personal archive brings together niche perfume, Corvette silhouettes and the play of light on silver. Start with the fragrance and follow the three details.',
@@ -157,8 +178,8 @@ const records = {
     chapter(4),
   ],
   intro: [
-    'I’m Sillage, the curator of this archive. Din Sabic is a software developer in St. Gallen, Switzerland. I can guide you through his work, interests and the way this site was made.',
-    'Ich bin Sillage und führe dich durch dieses Archiv. Din Sabic ist Softwareentwickler in St. Gallen. Du kannst mich nach seinen Projekten, Interessen und der Entstehung der Seite fragen.',
+    'Din Sabic is a software developer in St. Gallen who enjoys building AI features into web apps. He studies Business Information Systems at OST and is open to full-time development roles and freelance projects.',
+    'Din Sabic ist Softwareentwickler aus St. Gallen und baut besonders gerne KI in Webanwendungen ein. Er studiert Wirtschaftsinformatik an der OST und ist für eine Vollzeitstelle oder Freelance-Projekte offen.',
     'Show the overview',
     'Übersicht öffnen',
     { kind: 'openDirectMode' },
@@ -186,29 +207,36 @@ const records = {
     chapter(1, 2),
   ],
   languages: [
-    'Din lists German and English. You can also hear his guided tour in either language.',
-    'Din spricht Deutsch und Englisch. Seine Führung gibt es ebenfalls in beiden Sprachen.',
+    'Din speaks German and English. His English was assessed at C1 during a language course in London in 2023.',
+    'Din spricht Deutsch und Englisch. In einem Sprachkurs in London wurde sein Englisch 2023 auf Niveau C1 eingestuft.',
     'Show contact links',
     'Kontaktlinks zeigen',
     { kind: 'openContact' },
   ],
   availability: [
-    'Din’s profile mentions junior frontend and full-stack roles, preferably in Switzerland. He’s open to remote or hybrid work. Ask him directly about a start date.',
-    'Laut seinem Profil sucht Din einen Einstieg in die Frontend- oder Fullstack-Entwicklung, bevorzugt in der Schweiz. Remote oder hybrid kommt infrage. Den möglichen Starttermin erfährst du direkt bei ihm.',
+    'Din is looking for software development roles, especially those involving AI. He’s open to a full-time position (100%) alongside his studies at OST, as well as freelance projects. Ask him directly about a start date.',
+    'Din sucht eine Stelle als Softwareentwickler, besonders gerne mit KI. Neben seinem Studium an der OST ist er für ein 100%-Pensum offen. Auch Freelance-Projekte kommen infrage. Den Starttermin klärst du direkt mit ihm.',
     'Contact Din',
     'Din kontaktieren',
     { kind: 'openContact' },
   ],
+  freelance: [
+    'Yes, Din is open to freelance projects, especially in software development and AI integration. Share your project goals and timeline with him on LinkedIn to discuss scope and rates.',
+    'Ja, Din ist offen für Freelance-Projekte, besonders in der Softwareentwicklung und KI-Integration. Schreib ihm auf LinkedIn, was du vorhast und bis wann. Umfang und Honorar besprecht ihr direkt.',
+    'Discuss a project with Din',
+    'Projekt mit Din besprechen',
+    { kind: 'openContact' },
+  ],
   aiFit: [
-    'Din could be a good fit if you need to add AI features to a web app. This archive integrates OpenAI with a local fallback. Din also built a React and TypeScript reporting tool at St.Galler Kantonalbank. His public projects don’t establish experience training or running large models in production.',
-    'Din könnte gut passen, wenn ihr KI in eine Webanwendung integrieren wollt. Sillage kombiniert eine OpenAI-Anbindung mit einem lokalen Modell für Ausfälle. Bei der St.Galler Kantonalbank entwickelte Din ein Reporting-Tool mit React und TypeScript. Erfahrung mit dem Training oder Betrieb grosser Modelle im Produktiveinsatz ist öffentlich nicht belegt.',
+    'Din is particularly interested in roles that bring AI into software. For Sillage he connected OpenAI to a Next.js backend and added a local fallback. At St.Galler Kantonalbank he built a reporting tool with React and TypeScript. What would you like to integrate?',
+    'Din sucht gezielt nach Aufgaben, bei denen er KI in Software einbauen kann. Für Sillage hat er OpenAI über ein Next.js-Backend angebunden und eine lokale Alternative für Ausfälle entwickelt. Bei der St.Galler Kantonalbank hat er ein Reporting-Tool mit React und TypeScript gebaut. Was möchtet ihr integrieren?',
     'Discuss the role with Din',
     'Mit Din über die Stelle sprechen',
     { kind: 'openContact' },
   ],
   aiWork: [
-    'This chat is one example. Sillage connects to OpenAI through a server endpoint. When the service is unavailable, a small neural network in the browser matches German and English questions to reviewed answers. The portfolio repository includes the training script and tests.',
-    'Ein Beispiel ist dieser Chat. Sillage bindet OpenAI über den Server an. Bei einem Ausfall ordnet ein kleines neuronales Netz im Browser deutsche und englische Fragen geprüften Antworten zu. Das Trainingsskript und die Tests findest du im Quellcode des Portfolios.',
+    'Din enjoys building AI features into software. For example, he connected this chat to OpenAI through a Next.js backend. When the service is unavailable, a small neural network in the browser selects prepared answers about Din.',
+    'Din baut gerne KI in Anwendungen ein. Für Sillage hat er OpenAI über ein Next.js-Backend angebunden. Bei einem Ausfall wählt ein kleines neuronales Netz im Browser vorbereitete Antworten zu Din aus.',
     'Find the portfolio source',
     'Zum Portfolio-Quellcode',
     chapter(2),
@@ -221,8 +249,8 @@ const records = {
     { kind: 'openContact' },
   ],
   webFit: [
-    'Din’s strongest documented fit is a junior role building web interfaces with React and TypeScript. At St.Galler Kantonalbank he built an internal reporting interface with Chart.js and contributed to an admin tool. At Mystery Vision he worked on a Shopify storefront.',
-    'Am besten belegt ist Dins Eignung für eine Junior-Stelle in der Webentwicklung mit React und TypeScript. Bei der St.Galler Kantonalbank entwickelte er eine Reporting-Oberfläche mit Chart.js und arbeitete an einem Admin-Tool mit. Bei Mystery Vision passte er einen Shopify-Shop an.',
+    'Din has hands-on experience with React and TypeScript. At St.Galler Kantonalbank he built a reporting interface with Chart.js and contributed to an admin tool. At Mystery Vision he worked on a Shopify storefront.',
+    'Din hat praktische Erfahrung mit React und TypeScript. Bei der St.Galler Kantonalbank entwickelte er eine Reporting-Oberfläche mit Chart.js und arbeitete an einem Admin-Tool mit. Bei Mystery Vision passte er einen Shopify-Shop an.',
     'Explore his experience',
     'Berufserfahrung ansehen',
     { kind: 'showExperience' },
@@ -249,8 +277,8 @@ const records = {
     { kind: 'openProject', project: 'archive' },
   ],
   assistant: [
-    'I’m Sillage, the AI guide to Din’s archive. I match your question to public material on this device. I can offer a chapter or a tour, and you decide when to open it.',
-    'Ich bin Sillage, der KI-Guide in Dins Archiv. Ich ordne deine Frage auf diesem Gerät den öffentlichen Inhalten zu. Ich kann dir ein Kapitel oder die Führung vorschlagen. Wann du sie öffnest, entscheidest du.',
+    'I’m Sillage, the guide to Din’s portfolio. Normally, OpenAI answers from Din’s published work and up to three recent exchanges. Right now, a model in your browser matches your question to a prepared answer.',
+    'Ich bin Sillage, der Guide in Dins Portfolio. Normalerweise antwortet OpenAI anhand von Dins veröffentlichten Arbeiten und bis zu drei bisherigen Frage-Antwort-Paaren. Gerade wählt ein Modell in deinem Browser eine vorbereitete Antwort aus.',
     'See the overview',
     'Übersicht ansehen',
     { kind: 'openDirectMode' },
@@ -273,7 +301,11 @@ const catalog = Object.entries(records)
   .join('\n');
 const nextTopic: Partial<Record<Topic, Topic>> = {
   intro: 'projects',
-  projects: 'navbar',
+  projects: 'sgLive',
+  sgLive: 'trevl',
+  trevl: 'contact',
+  problemSolving: 'bank',
+  freelance: 'contact',
   navbar: 'portfolio',
   portfolio: 'bottle',
   bottle: 'particles',
@@ -308,10 +340,6 @@ const details: Partial<Record<Topic, [string, string]>> = {
     'One idea is to keep the original request, the decision and the resulting action together. A reviewer can then trace a scheduling decision back to the exact words that prompted it.',
     'Eine Idee ist, die ursprüngliche Anfrage, die Entscheidung und die ausgelöste Aktion zusammen zu zeigen. So lässt sich nachvollziehen, welche Formulierung zum Termin geführt hat.',
   ],
-  projects: [
-    'There’s a third detail in Selected Work. The interactive archive itself is a WebGL study. Its atomiser and particle paths connect the introduction to the five chapters.',
-    'Ein drittes Detail steckt in Selected Work. Das interaktive Archiv selbst ist eine WebGL-Studie. Sprühkopf und Partikelbahnen verbinden das Intro mit den fünf Kapiteln.',
-  ],
   navbar: [
     'The marker tracks the two sections around a transition. As you scroll it lingers at one link, then slides towards the next.',
     'Die Markierung verfolgt die beiden Abschnitte an einem Übergang. Beim Scrollen bleibt sie kurz beim ersten Link und gleitet dann zum nächsten.',
@@ -325,14 +353,14 @@ function german(q: string, english: boolean) {
   if (/\b(auf deutsch|in german)\b/i.test(q)) return true;
   if (/\b(auf englisch|in english)\b/i.test(q)) return false;
   if (
-    /^(was|wie|wo|wer|welch\w*|wieso|womit|woher|wann|erzähl|zeig|sprich|hat|kann|und|warum|gibt|hast|kennst|bitte|mach|mehr|hi din wie)\b/i.test(
+    /^(was|wie|wo|wer|welch\w*|wieso|womit|woher|wann|erzähl|zeig|sprich|hat|kann|und|warum|gibt|hast|kennst|bitte|mach|mehr|hi din wie|arbeitet|studiert|sucht|nimmt|bietet|erkläre?|schreib[et]?|berechne|nenne?|kannst|löst)\b/i.test(
       q,
     ) &&
     !/^was (he|din|this|the|it)\b/i.test(q)
   )
     return true;
   if (
-    /\b(who|the|how|what|show|where|tell|which|about|why|when|can|does|please|his|you|take|english|is|would|could|should|we|our|looking)\b/i.test(
+    /\b(who|the|how|what|show|where|tell|which|about|why|when|can|does|please|his|you|take|english|is|would|could|should|we|our|looking|explain|write|calculate|describe|give|summarize)\b/i.test(
       q,
     )
   )
@@ -350,6 +378,23 @@ function german(q: string, english: boolean) {
 // The subject (AI, web, model operations) and question (fit, evidence, contact)
 // are independent. Keep either model from confusing an AI job with the guide itself.
 function resolveTopic(q: string, previous: Topic | undefined, key: string): Topic | undefined {
+  // A technology in a general question is not a request for Din’s skill list.
+  if (
+    /^(what (is|are)|how (does|do)|explain|was (ist|sind)|wie funktioniert|erkläre?)\s/i.test(q) &&
+    !/\b(dins?|he|his|er|sein\w*|sillage|trevl|sg[ -]?live|st\.? gallen live|archive?|portfolio|bottle|flakon|navbar|drops?|droplets|tropfen|particles|partikel|navigation|chat|director|führung|duftnoten)\b/i.test(q) &&
+    /\b(react|typescript|next\.?js|css|sql|ai|ki|javascript|webgl|freelanc\w*|llms?|chatgpt)\b/i.test(q)
+  ) return undefined;
+  if (/^what (has|did) (din|he) (build|built|develop|developed)\??$/i.test(q)) return 'projects';
+  if (/\b(freelanc\w*|freiberuf\w*|projektbasis|stundensatz|honorar)\b/i.test(q)) return 'freelance';
+  if (/\b(vollzeit\w*|pensum|full[ -]?time)\b|\b100\s*(%|prozent|percent)/i.test(q)) return 'availability';
+  if (/\b(sg[ -]?live|st\.? gallen live)\b/i.test(q)) return 'sgLive';
+  if (/\btrevl\b/i.test(q)) return 'trevl';
+  if (/\bsillage\b/i.test(q) && /\b(funktioniert|arbeitet|works?|built|aufgebaut)\b/i.test(q))
+    return 'assistant';
+  if (
+    /\b(welche (stelle|rolle)|was für eine stelle|what (kind|type) of (role|job))\b/i.test(q) &&
+    /\b(sucht|looking for|seeking)\b/i.test(q)
+  ) return 'availability';
   const hiring =
     /\b(fit|suitable|suitability|role|position|candidate|hire|hiring|qualified|looking for|recommend|stellenangebot|rolle|stelle|geeignet|eignet|passt|einstellen|kandidat|suchen|suche)\b/i.test(
       q,
@@ -379,7 +424,7 @@ function resolveTopic(q: string, previous: Topic | undefined, key: string): Topi
   if (aiContext && evidence && !web) return 'aiWork';
   if (previous === 'webFit' && evidence && !ai) return 'bank';
   if (previous === 'roleFit' && ai) return 'aiFit';
-  if (ai && /\b(experience|projects?|erfahrung\w*|projekte?|built|umgesetzt)\b/i.test(q)) return 'aiWork';
+  if (ai && /\b(experience|projects?|erfahrung\w*|projekte?|built|umgesetzt|arbeitet|nutzt|work|use)\b/i.test(q)) return 'aiWork';
   if (
     key === 'assistant' &&
     !/\b(sillage|chat|chatbot|assistant|assistent|you|your|du|dein\w*|privacy|datenschutz)\b/i.test(q)
@@ -403,6 +448,11 @@ export async function response(input: string, english: boolean, last?: Topic, si
       const timing = /^(wann|wie lange|when)/i.test(q);
       if (!timing || previous === 'bank') {
         detail = details[previous]?.[de ? 1 : 0];
+        if (!timing && previous === 'bank') {
+          detail = de
+            ? 'Din klärte Anforderungen mit den Beteiligten und arbeitete mit GitHub und Peer-Reviews. Bei der internen Webanwendung nutzte er unter anderem Next.js, Redux und Microsoft SQL Server.'
+            : 'Din gathered requirements from stakeholders and worked with GitHub and peer reviews. The internal web app used Next.js, Redux and Microsoft SQL Server.';
+        }
         topic = detail ? previous : nextTopic[previous];
       } else if (previous === 'shop' || previous === 'cms') topic = previous;
     } else if (!follow.test(q)) {
@@ -422,8 +472,8 @@ export async function response(input: string, english: boolean, last?: Topic, si
       (item
         ? item[de ? 1 : 0]
         : de
-          ? 'Dazu habe ich keine freigegebene Angabe. Frag mich zum Beispiel nach dem Flakon, Sticky Navbar oder Dins Berufserfahrung.'
-          : 'I don’t have an approved answer for that. Try asking about the bottle, Sticky Navbar or Din’s work history.'),
+          ? 'Im lokalen Archiv kann ich nur Fragen zu Din und seinem Portfolio beantworten. Für andere Themen versuch es bitte später noch einmal.'
+          : 'The local archive can only answer questions about Din and his portfolio. Please try again later for other topics.'),
     label: item?.[de ? 3 : 2],
     action: item?.[4],
   };

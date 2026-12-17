@@ -67,7 +67,7 @@
 <div id="access" hidden>
  <button id="signature" aria-label="Open Sillage AI" aria-haspopup="dialog" aria-controls="salon">
   <span id="vial" aria-hidden="true"></span>
-  <span id="signatureType">Sillage <span>AI</span><small id="remaining"></small></span>
+  <span id="signatureType"><span id="invite">Ask Sillage</span> <span>AI</span><small id="remaining"></small></span>
  </button>
  <button id="topUp" hidden>Refill</button>
 </div>
@@ -91,8 +91,8 @@
     <div role="log" id="history" aria-live="polite" aria-relevant="additions text"></div>
    </div>
    <footer>
-    <form id="ask"><label for="query" class="sr">Ask the archive</label>
-     <input id="query" type="text" maxlength="600" aria-describedby="notice" autocomplete="off" placeholder="Ask the archive…" required>
+    <form id="ask"><label for="query" class="sr">Ask anything</label>
+     <input id="query" type="text" maxlength="600" enterkeyhint="send" aria-describedby="notice" autocomplete="off" placeholder="Ask anything…" required>
      <button id="send" type="submit" aria-label="Send question"><svg viewBox="0 0 24 24"><path d="M12 21V4M4 12L12 4 20 12"/></svg></button>
     </form>
     <div id="imprint"><span id="notice">Question and recent chat sent to OpenAI</span><button id="erase">Clear chat</button></div>

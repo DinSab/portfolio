@@ -11,13 +11,13 @@
 
 ## Sillage AI
 
-Press the small bottle at the top centre after the intro. Sillage answers in German and English. The visitor chooses whether to follow a suggested link or start the tour.
+Choose “Ask Sillage AI” on the opening screen or press the small bottle after the intro. Sillage answers general questions in German and English as well as questions about Din’s projects, work history, studies and availability. General answers use model knowledge without live web access. For answers about Din, the server supplies selected public facts from `src/data/profile.json` and the archive. The visitor chooses whether to follow a suggested link or start the tour.
 
 The client posts the current question and up to three recent exchanges to `/api/sillage`. The server uses the existing server-only `OPENAI_API_KEY` to generate a short answer with GPT-5.4 mini. The Responses API request sets `store: false`. Only selected published profile fields and archive copy are supplied as reference material. The model may suggest one destination from a fixed list. Navigation parameters are resolved locally and require a click. No model-provided HTML or links are rendered.
 
 The page keeps up to 14 exchanges in memory. Clear chat cancels the active request and removes local history. Only fragrance and existing archive preferences use local storage. Each warm server instance allows 10 requests per IP and 120 requests in total per 15 minutes. These limits reset on cold starts and do not enforce a deployment-wide spending cap. The route limits request size, history, duration and generated tokens.
 
-If the server is unavailable or rate limited, a labelled local fallback matches questions to reviewed answers on the device. It uses the bundled neural classifier and, where already available, the browser’s Prompt API. It never downloads a browser model.
+Set `OPENAI_API_KEY` in the server environment (locally in `.env.local`) for general answers. If the server is unavailable or rate limited, a labelled local fallback only matches questions about Din and the portfolio to reviewed answers on the device. It uses the bundled neural classifier and, where already available, the browser’s Prompt API. It never downloads a browser model.
 
 To update the classifier, edit the bilingual examples in `scripts/train-sillage.mjs`, run `node scripts/train-sillage.mjs`, then run `npm run test:ci`. Commit the regenerated `src/archive/intent.json` with the examples. No visitor text is used for training.
 

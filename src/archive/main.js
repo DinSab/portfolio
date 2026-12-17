@@ -600,9 +600,10 @@ function onLevel(){
 function spritz(){consumeSpray();onLevel()}
 const sillage=mountSillage({
  get quiet(){return quiet||lost},
- get busy(){return !!direction||tour.active||panel.open},
+ get busy(){return tour.active||panel.open},
  get en(){return tour.language!=='de'},
  focus(i,j){
+   if(state==='idle')finish(false);
    if(state==='detail'){direction=-1;settle()}
    enter(i,j)
  },
@@ -613,7 +614,11 @@ const sillage=mountSillage({
  prime(){if(!playing&&!explicitMute&&window.AudioContext)arm().catch(()=>{})},
  play(){if(!tour.active)$('#director').click()},
  fx,spritz,
- suspend(){tour.idle();restorePointer();scene?.trail.clear();drag=downAt=null},
+ suspend(){
+   // A visitor can reopen the guide while a suggested chapter is still zooming in.
+   if(direction)settle();
+   tour.idle();restorePointer();scene?.trail.clear();drag=downAt=null
+ },
  resume(){prev=0;hover=-1;restorePointer();tour.idle();paint(0);wake()}
 });
 initLevel(onLevel);

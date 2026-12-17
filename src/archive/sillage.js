@@ -3,6 +3,7 @@ import { optics, smooth, engrave } from './perfume';
 import { valid, askSillage } from './curator';
 import { maxHistory, maxQuestion } from './chat-contract';
 import { readLevel, durable, refill } from './level';
+import { traceReply } from './sillage-trace';
 
 export function mountSillage(archive) {
   const doc = document,
@@ -39,6 +40,14 @@ export function mountSillage(archive) {
     opened = 0,
     level = 1;
   let pending, previous, replyEnglish;
+  let finishTrace;
+  function revealReply() {
+    finishTrace?.();
+  }
+  chat.addEventListener('pointerdown', revealReply);
+  chat.addEventListener('wheel', revealReply, { passive: true });
+  salon.addEventListener('keydown', revealReply);
+  addEventListener('resize', revealReply);
   const recent = [];
   const updateLevel = () => {
     level = readLevel();
@@ -50,7 +59,8 @@ export function mountSillage(archive) {
         pct(level) +
         suffix,
     );
-    sig.title = 'Sillage AI · ' + pct(level) + suffix;
+    $('invite').textContent = archive.en ? 'Ask Sillage' : 'Frag Sillage';
+    sig.title = (archive.en ? 'Ask Sillage AI' : 'Frag Sillage AI') + ' · ' + pct(level) + suffix;
     $('topUp').textContent = archive.en ? 'Refill' : 'Nachfüllen';
     $('topUp').hidden = level > 0;
     dirty();
@@ -58,10 +68,10 @@ export function mountSillage(archive) {
   function refresh() {
     if (!ready) return;
     const ok =
-      ['index', 'detail'].includes(body.dataset.state || '') &&
+      ['idle', 'index', 'detail'].includes(body.dataset.state || '') &&
       !body.classList.contains('tour') &&
       !$('panel').open;
-    if (ok && !layer) createLayer();
+    if (ok && !layer && body.dataset.state !== 'idle') createLayer();
     access.hidden = !ok;
     if (!salon.open && layer) layer.hidden = !ok;
     if (ok) updateLevel();
@@ -72,7 +82,7 @@ export function mountSillage(archive) {
     schedule();
   }
   function schedule() {
-    if (!raf && ready && !doc.hidden) raf = requestAnimationFrame(frame);
+    if (!raf && ready && layer && !doc.hidden) raf = requestAnimationFrame(frame);
   }
   function dimensions() {
     mini = $('vial').getBoundingClientRect();
@@ -157,7 +167,8 @@ export function mountSillage(archive) {
   }
   function frame(now) {
     raf = 0;
-    if (!ready || doc.hidden || (access.hidden && !salon.open)) {
+    if (!ready || doc.hidden || (!salon.open && (access.hidden || body.dataset.state === 'idle'))) {
+      if (layer && !salon.open) layer.hidden = true;
       last = 0;
       return;
     }
@@ -198,6 +209,7 @@ export function mountSillage(archive) {
   }
   function mount() {
     next = undefined;
+    if (!layer) createLayer();
     salon.append(layer);
     salon.showModal();
     archive.suspend();
@@ -205,19 +217,21 @@ export function mountSillage(archive) {
   }
   function open() {
     if (mode !== 'idle' || salon.open || archive.busy || access.hidden) return;
+    const fromIntro = body.dataset.state === 'idle';
     mode = 'opening';
     initial = level;
-    archive.spritz();
+    if (!fromIntro) archive.spritz();
     localise();
     paint(0, 0, 0, 0);
     mount();
     opened = start = performance.now();
-    if (!archive.quiet) archive.fx('spray');
-    if (archive.quiet) {
+    if (!archive.quiet && !fromIntro) archive.fx('spray');
+    if (archive.quiet || fromIntro) {
       mode = 'open';
       opening(3, level);
     }
-    dismiss.focus({ preventScroll: true });
+    // Keep the starters visible on touchscreens until the visitor wants the keyboard.
+    (matchMedia('(pointer: fine)').matches ? input : dismiss).focus({ preventScroll: true });
     schedule();
   }
   function close(action) {
@@ -227,13 +241,14 @@ export function mountSillage(archive) {
       return;
     }
     if (action && !valid(action)) return;
+    revealReply();
     next = action;
     start = performance.now();
     const early = mode === 'opening' && start - opened < 900;
     mode = 'closing';
     archive.fx('close');
     if (action?.kind === 'startDirectorsCut') archive.prime();
-    if (archive.quiet || early) {
+    if (archive.quiet || early || body.dataset.state === 'idle') {
       end();
       return;
     }
@@ -290,13 +305,15 @@ export function mountSillage(archive) {
   function localise() {
     const de = !archive.en;
     folio.lang = de ? 'de' : 'en';
-    greet.querySelector('h3').textContent = de ? 'Wo fangen wir an?' : 'Where shall we begin?';
+    chat.setAttribute('aria-label', de ? 'Gespräch mit Sillage' : 'Conversation with Sillage');
+    $('mast').querySelector('p').textContent = de ? 'Dins Portfolio im Gespräch' : 'Din’s portfolio in conversation';
+    greet.querySelector('h3').textContent = de ? 'Was möchtest du wissen?' : 'What would you like to know?';
     greet.querySelector('p').textContent = de
-      ? 'Ich bin Sillage. Ich zeige dir Dins Arbeit und die Details hinter diesem Archiv.'
-      : 'I’m Sillage, the curator of Din’s archive. Ask me about his work or the details behind this space.';
+      ? 'Frag mich nach Din, seinen KI-Projekten oder einem ganz anderen Thema.'
+      : 'Ask me about Din, his AI projects or anything else on your mind.';
     const data = de
-      ? ['Wie entstand der Flakon?', 'Zeig mir Dins Projekte', 'Starte die Führung']
-      : ['How was the bottle built?', 'Show me Din’s work', 'Take me on a tour'];
+      ? ['Was hat Din zuletzt entwickelt?', 'Wie arbeitet Din mit KI?', 'Ist Din offen für eine 100%-Stelle?']
+      : ['What has Din built recently?', 'How does Din work with AI?', 'Is Din open to a full-time role?'];
     $('starters').replaceChildren();
     for (const text of data) {
       const b = doc.createElement('button');
@@ -308,11 +325,11 @@ export function mountSillage(archive) {
       };
       $('starters').append(b);
     }
-    input.placeholder = de ? 'Frag das Archiv …' : 'Ask the archive…';
+    input.placeholder = de ? 'Stell deine Frage …' : 'Ask anything…';
     ask.querySelector('label').textContent = input.placeholder;
     $('notice').textContent = de
-      ? 'Frage und Verlauf gehen an OpenAI'
-      : 'Question and recent chat sent to OpenAI';
+      ? 'OpenAI erhält deine Frage und bis zu 3 vorherige Frage-Antwort-Paare.'
+      : 'OpenAI receives your question and up to 3 prior exchanges.';
     $('erase').textContent = de ? 'Löschen' : 'Clear chat';
     $('erase').hidden = !history.children.length;
     dismiss.setAttribute('aria-label', de ? 'Sillage AI schliessen' : 'Close Sillage AI');
@@ -321,6 +338,7 @@ export function mountSillage(archive) {
 
   async function send(text) {
     if (!text || pending || mode === 'closing') return;
+    revealReply();
     input.value = '';
     greet.hidden = true;
     $('erase').hidden = false;
@@ -331,11 +349,17 @@ export function mountSillage(archive) {
     title.textContent = text;
     const who = doc.createElement('span');
     who.className = 'who';
-    who.textContent = (replyEnglish ?? archive.en) ? 'Sillage AI · Thinking…' : 'Sillage AI · Denkt nach…';
+    who.textContent = 'Sillage AI';
+    const status = doc.createElement('span');
+    status.className = 'sr';
+    status.textContent = (replyEnglish ?? archive.en) ? ' Thinking…' : ' Denkt nach…';
+    who.append(status);
+    who.insertAdjacentHTML(
+      'beforeend',
+      '<span class="scent-bubble" aria-hidden="true"><i></i><i></i><i></i></span>',
+    );
     const answer = doc.createElement('p');
-    answer.textContent = '···';
-    answer.setAttribute('aria-hidden', 'true');
-    box.append(title, who, answer);
+    box.append(title, who);
     history.append(box);
     while (history.children.length > 14) history.firstChild.remove();
     chat.scrollTop = chat.scrollHeight;
@@ -364,8 +388,8 @@ export function mountSillage(archive) {
     previous = reply.topic;
     replyEnglish = !reply.de;
     box.lang = reply.de ? 'de' : 'en';
-    answer.removeAttribute('aria-hidden');
     answer.textContent = reply.answer;
+    box.append(answer);
     if (valid(reply.action)) {
       const button = doc.createElement('button');
       button.className = 'proposal';
@@ -374,24 +398,22 @@ export function mountSillage(archive) {
       button.onclick = () => close(reply.action);
       box.append(button);
     }
-    if (!archive.quiet && salon.open)
-      answer.animate(
-        [
-          { opacity: 0.14, transform: 'translateY(5px)' },
-          { opacity: 1, transform: 'none' },
-        ],
-        { duration: 390, easing: 'ease-out' },
-      );
     // Keep the start of a long response visible in shorter viewports.
     chat.scrollTop = chat.scrollHeight;
     const offset = who.getBoundingClientRect().top - chat.getBoundingClientRect().top;
     if (offset < 0) chat.scrollTop += offset - 8;
+    if (salon.open && mode !== 'closing' && !doc.hidden && !body.classList.contains('still')) {
+      finishTrace = traceReply(answer, () => {
+        finishTrace = undefined;
+      });
+    }
   }
   ask.onsubmit = (e) => {
     e.preventDefault();
     send(input.value.trim().slice(0, maxQuestion));
   };
   $('erase').onclick = () => {
+    revealReply();
     pending?.abort();
     pending = previous = replyEnglish = undefined;
     recent.length = 0;
@@ -431,6 +453,7 @@ export function mountSillage(archive) {
   };
   addEventListener('resize', dirty);
   doc.addEventListener('visibilitychange', () => {
+    if (doc.hidden) revealReply();
     if (!doc.hidden) dirty();
   });
   // Ignore the pointer trail's frequent body class updates.

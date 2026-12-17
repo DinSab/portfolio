@@ -1,6 +1,7 @@
 /** @jest-environment node */
 
 import { POST } from './route';
+import profile from '@/data/profile.json';
 const env = process.env;
 let client = 0;
 const role = 'We want to add AI to our platform. Would Din be a good fit as an AI integration engineer?';
@@ -59,8 +60,35 @@ it('generates a fresh answer with bounded context, a server-only credential and 
   expect(sent.text.format.strict).toBe(true);
   expect(JSON.parse(sent.input)).toEqual({ ...body, history });
   expect(sent.instructions).toContain('St.Galler Kantonalbank');
+  expect(sent.instructions).toContain('LeanIX');
+  expect(sent.instructions).toContain('Gathered requirements with stakeholders');
+  expect(sent.instructions).toContain('Figma');
+  expect(sent.instructions).not.toMatch(/@gmail|birthDate|according to the certificate|no absences/i);
+  expect(sent.instructions).not.toContain(profile.personal.birthDate);
+  expect(sent.instructions).not.toContain(profile.contact.email);
+  expect(sent.instructions).toContain('Wirtschaftsinformatik');
+  expect(sent.instructions).toContain('OST, St. Gallen');
+  expect(sent.instructions).toContain('Informatiker EFZ');
+  expect(sent.instructions).toContain('Berufsmaturität');
+  expect(sent.instructions).toContain('100%');
+  expect(sent.instructions).toContain('freelance projects');
+  expect(sent.instructions).toContain('SG-Live');
+  expect(sent.instructions).toContain('Trevl');
+  expect(sent.instructions).not.toContain('No specific diploma');
   expect(sent.instructions).not.toContain(role);
   expect(sent.instructions).not.toContain('mock-test-key');
+});
+
+it('answers a general question without attaching a portfolio action', async () => {
+  const general = { answer: 'Paris ist die Hauptstadt von Frankreich.', language: 'de', destination: 'none' };
+  jest.mocked(fetch).mockResolvedValueOnce(upstream(general));
+  const question = 'Was ist die Hauptstadt von Frankreich?';
+  const res = await POST(request({ ...body, question, language: 'de' }));
+  const sent = JSON.parse(String(jest.mocked(fetch).mock.calls[0][1]?.body));
+  expect(JSON.parse(sent.input).question).toBe(question);
+  expect(sent.instructions).toContain('Answer general questions on any topic');
+  expect(sent.instructions).not.toContain('Answer only questions related to Din');
+  expect(await res.json()).toEqual(general);
 });
 
 it.each([

@@ -154,8 +154,16 @@
   ],
   "education": [
     {
-      "degree": "IMS background with application development related training",
-      "institution": "High-level details only"
+      "degree": "Informatiker EFZ, Fachrichtung Applikationsentwicklung (2025)",
+      "institution": "Kantonsschule am Brühl, St. Gallen"
+    },
+    {
+      "degree": "Berufsmaturität, Ausrichtung Wirtschaft und Dienstleistungen, Typ Wirtschaft (2025)",
+      "institution": "Kantonsschule am Brühl, St. Gallen"
+    },
+    {
+      "degree": "Wirtschaftsinformatik (laufendes Studium)",
+      "institution": "OST, St. Gallen"
     }
   ],
   "languages": [
@@ -175,7 +183,12 @@
     "drivingLicense": "Kategorie B",
     "carAvailable": true
   },
-  "availability": "Open to junior frontend or frontend/fullstack roles. Switzerland preferred. Remote or hybrid is also fine. For exact availability, please contact directly.",
+  "availability": "Din is looking for software development roles, especially work involving AI. He is open to a full-time position (100%) alongside his studies and to freelance projects. Switzerland preferred. Remote or hybrid is also fine. Discuss start dates, scope and rates with Din directly.",
+  "recentProjects": {
+    "sgLive": "SG-Live (St. Gallen Live) is an interactive 3D map of St. Gallen showing weather, available parking, roadworks and estimated bus and train movements.",
+    "trevl": "Trevl is a hackathon team project Din worked on. It is a travel planning app with a map, multi-city itineraries and a chat that lets travellers preview changes before confirming them."
+  },
+  "problemSolving": "Din enjoys working with AI. He considers problem solving his defining skill. When an approach fails, he tries different tools and methods. At St.Galler Kantonalbank he learned how to build reports in LeanIX, a new area for his team, and delivered a working report.",
   "strengths": [
     "Strong self-organization",
     "Fast learning and quick understanding of new systems",

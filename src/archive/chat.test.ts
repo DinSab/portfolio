@@ -36,6 +36,9 @@ it('aborts pending calls on clear without appending a fallback', async () => {
 });
 
 it.each([
+  ['Arbeitet Din als Freelancer?', true, 'de'],
+  ['Explain recursion in simple terms.', false, 'en'],
+  ['Erkläre mir Rekursion.', true, 'de'],
   ['Wir suchen jemanden für eine KI-Integration in eine Web-App. Wo passt Din dazu?', true, 'de'],
   ['Could he help us integrate AI into a platform?', false, 'en'],
   ['Und welche Erfahrung hat er damit?', true, 'de'],
