@@ -6,6 +6,7 @@
 html, body { padding: 0; margin: 0; }
 html {
   overflow-x: clip;
+  scroll-behavior: smooth;
 }
 
 html::-webkit-scrollbar,

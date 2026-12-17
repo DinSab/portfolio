@@ -277,6 +277,7 @@ export function mountSillage(archive) {
     if (!valid(action)) return;
     switch (action.kind) {
       case 'openProject':
+        if (action.project === 'sgLive') return archive.city();
         return archive.focus(0, { portfolio: 0, navbar: 1, archive: 2 }[action.project]);
       case 'openContact':
         return archive.direct(true);

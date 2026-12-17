@@ -4,12 +4,14 @@ import {director} from './director.js';
 import {facets} from './facets.js';
 import {engine} from './scene.js';
 import {arm,cut,cue} from './sound.js';
-import {summer,season} from './season.js';
+import {summer,atmosphere} from './season.js';
+import {lightMode,localTime,skyAt} from './daylight';
 const poster=()=>summer.value?'/archive/summer.webp':'/archive/poster.webp';
 const params=new URLSearchParams(location.search);
 let savedSeason=null;
 try{savedSeason=localStorage.getItem('din-archive.season')}catch{}
-season((params.get('season')||savedSeason||'winter')==='summer');
+let lighting=lightMode(params.get('season')||savedSeason);
+atmosphere(skyAt(new Date(),lighting));
 const $=s=>document.querySelector(s);
 const [stage,bottle,identity,nav,direct,skip,reset,sound,pause,panel,close]=['stage','bottle','identity','nodes','direct','skip','reset','sound','pause','panel','close'].map(id=>$('#'+id));
 const salon=$('#salon');
@@ -52,24 +54,73 @@ let askMotion=motion.matches&&choice===null;
 let queued=false,booting=false;
 let scene,state='idle',t=-1,time=0,hover=-1,inside=false,quiet=motion.matches&&choice!=='on',playing=false,lost=false,raf=0,prev=0,slow=0,init=true;
 const themeButton=$('#season');
+const menu=$('#lightMenu');
+function cityUrl(){
+ return '/sg-live?lang='+tour.language+(params.has('season')?'&season='+lighting:'')
+}
+function closeLight(){
+ menu.hidden=true;
+ themeButton.setAttribute('aria-expanded','false')
+}
 function seasonUI(){
  const de=tour.language==='de';
- themeButton.lang=de?'de':'en';
- themeButton.title=summer.value?(de?'Zum Winter wechseln':'Switch to winter'):(de?'Zum Sommer wechseln':'Switch to summer');
- themeButton.setAttribute('aria-label',de?'Sommer · Heller Modus':'Summer light mode');
- themeButton.setAttribute('aria-pressed',summer.value?'true':'false');
+ const sky=document.documentElement.dataset.sky;
+ const phase=({dawn:['Morgenlicht','Dawn'],day:['Tageslicht','Daylight'],dusk:['Abendlicht','Dusk'],night:['Nacht','Night']})[sky];
+ const title=de?'Lichtstimmung':'Lighting';
+ themeButton.lang=menu.lang=de?'de':'en';
+ themeButton.title=title+(phase?' · '+phase[de?0:1]:'');
+ themeButton.setAttribute('aria-label',themeButton.title);
+ menu.setAttribute('aria-label',title);
+ menu.querySelector('span').textContent=de?'Automatisch':'Automatic';
+ menu.querySelector('small').textContent='St. Gallen · '+localTime(new Date())+(phase?' · '+phase[de?0:1]:'');
+ menu.children[1].textContent=de?'Sommer':'Summer';
+ menu.children[2].textContent=de?'Winter':'Winter';
+ for(const item of menu.children)item.setAttribute('aria-pressed',String(item.dataset.mode===lighting));
+ $('#featured').href=cityUrl();
+ $('#featured').title=de?'St. Gallen erkunden':'Explore St. Gallen';
+}
+function refreshSky(){
+ atmosphere(skyAt(new Date(),lighting));
+ seasonUI();
+ if(lost||init)stage.style.backgroundImage='url('+poster()+')';
+ else {paint(0);wake()}
+}
+function positionLight(){
+ const r=themeButton.getBoundingClientRect();
+ menu.style.top=(r.bottom+5)+'px';
+ menu.style.right=Math.max(12,Math.min(innerWidth-r.right,innerWidth-menu.offsetWidth-12))+'px'
 }
 themeButton.onclick=()=>{
- function swap(){
-   season(!summer.value);
-   try{localStorage.setItem('din-archive.season',summer.value?'summer':'winter')}catch{}
-   seasonUI();
-   if(lost)stage.style.backgroundImage='url('+poster()+')';
-   else {paint(0);wake()}
- }
- if(!quiet&&document.startViewTransition)document.startViewTransition(swap);
- else swap()
+ if(!menu.hidden)return closeLight();
+ seasonUI();menu.hidden=false;positionLight();
+ themeButton.setAttribute('aria-expanded','true');
+ menu.querySelector('[aria-pressed=true]').focus({preventScroll:true})
 };
+for(const item of menu.children)item.onclick=()=>{
+ lighting=item.dataset.mode;
+ try{localStorage.setItem('din-archive.season',lighting)}catch{}
+ if(params.has('season')){
+   params.delete('season');
+   history.replaceState(null,'',location.pathname+(params.size?'?'+params:'')+location.hash)
+ }
+ closeLight();themeButton.focus({preventScroll:true});
+ if(!quiet&&document.startViewTransition)document.startViewTransition(refreshSky);
+ else refreshSky()
+};
+function dismissLight(e){
+ if(!menu.hidden&&!menu.contains(e.target)&&!themeButton.contains(e.target))closeLight()
+}
+document.addEventListener('pointerdown',dismissLight);
+document.addEventListener('focusin',dismissLight);
+window.addEventListener('resize',()=>{if(!menu.hidden)positionLight()});
+function updateClock(){
+ if(document.hidden||lighting!=='auto')return;
+ const change=skyAt(new Date()).bright!==Boolean(summer.value);
+ if(change&&!quiet&&!tour.active&&document.startViewTransition)document.startViewTransition(refreshSky);
+ else refreshSky()
+}
+setInterval(updateClock,60000);
+document.addEventListener('visibilitychange',updateClock);
 const world=$('#world'),reading=$('#reading'),ret=$('#return'),touch=$('#touch');
 const d={id:-1,zoom:0,part:0,rx:0,ry:0,mobileY:180};
 let travel=0,direction=0,drag=null,held=null,rotX=0,rotY=0,over=null,lastBrush=-1e6;
@@ -98,7 +149,7 @@ const buttons=sections.map(([name],i)=>{
 function directView(){
  if(tour.active)tour.finish('exit');restorePointer();
  if(state==='release')finish(false);
- $('article').innerHTML='<div class="chapter">Direct mode</div><h2 id="title">Din Sabic</h2><p>Software Developer · St. Gallen, Switzerland</p><h3>Selected Work</h3>'+link(0)+link(1)+link(2)+'<h3>Experience</h3>'+facets[1].map(([name,role])=>'<p><strong>'+name+'</strong><br>'+role+'</p>').join('')+link(3)+'<h3>Engineering</h3><p>'+sections[2][1]+'</p><h3>Contact</h3>'+link(4)+link(5);
+ $('article').innerHTML='<div class="chapter">Direct mode</div><h2 id="title">Din Sabic</h2><p>Software Developer · St. Gallen, Switzerland</p><h3>Selected Work</h3><a href="'+cityUrl()+'">SG-Live · St. Gallen</a>'+link(0)+link(1)+link(2)+'<h3>Experience</h3>'+facets[1].map(([name,role])=>'<p><strong>'+name+'</strong><br>'+role+'</p>').join('')+link(3)+'<h3>Engineering</h3><p>'+sections[2][1]+'</p><h3>Contact</h3>'+link(4)+link(5);
  panel.showModal();tour.idle();panel.scrollTop=0;perf.state='direct';hush();fx('open');
 }
 panel.onclose=()=>{tour.idle();perf.state=state;prev=0;fx('close');if(init)boot();else wake()};
@@ -115,6 +166,7 @@ function label(){
  $('#words').innerHTML='<h2>'+head+'</h2><p class="type">'+role+'</p><p class="description">'+text+'</p>'+
  (where<0?'<button id="home">'+cta+' ↺</button>':'<a target="_blank" rel="noopener noreferrer" href="'+links[where][1]+'">'+cta+' ↗</a>');
  if(where<0)$('#home').onclick=restart;
+ if(d.id===0)$('#words').insertAdjacentHTML('beforeend','<a class="cityLink" href="'+cityUrl()+'">SG-Live ↗</a>');
  $('#counter').textContent='0'+(d.part+1)+'　/　03';
  atoms.forEach((b,j)=>{b.setAttribute('aria-label',facets[d.id][j][0]);b.title=facets[d.id][j][0]+(d.id===0?' · '+citrus[j]:'');b.setAttribute('aria-pressed',d.part===j)});
  reading.scrollTop=0;
@@ -173,6 +225,8 @@ function sync(){
  if(state!=='index'||quiet||guided){restorePointer();downAt=null}
  if(!guided)tour.idle();
  themeButton.hidden=init||guided||state==='release';
+ if(themeButton.hidden)closeLight();
+ $('#featured').hidden=guided||state!=='index';
  $('#director').hidden=init||guided||!['idle','index'].includes(state);
  $('#voiceTools').hidden=init||!guided&&$('#director').hidden;
  document.body.dataset.state=perf.state=state;
@@ -230,6 +284,10 @@ function restart(){
 reset.onclick=restart;
 document.addEventListener('keydown',e=>{
  if(panel.open||salon.open||tour.active)return;
+ if(!menu.hidden){
+   if(e.key==='Escape'){closeLight();themeButton.focus()}
+   return
+ }
  if(e.key==='Escape'&&!question.hidden){
    const focused=motionSettings.contains(document.activeElement);
    askMotion=false;motionUI();
@@ -348,13 +406,13 @@ function pointerCanMove(){
  return !salon.open&&!!scene&&!quiet&&!panel.open&&(!tour.active||d.pass&&!tour.paused)&&(state==='index'||d.pass)
 }
 window.addEventListener('pointerdown',e=>{
- if(!pointerCanMove()||!e.isPrimary||e.target.closest('.control, #access, #warning'))return;
+ if(!pointerCanMove()||!e.isPrimary||e.target.closest('.control, #access, #warning, #lightMenu, #featured'))return;
  if(e.pointerType!=='mouse'){
    downAt=[e.clientX,e.clientY];scene.trail.lift();scene.trail.move(e)
  }
 },{passive:true});
 window.addEventListener('pointermove',e=>{
- if(!pointerCanMove()||!e.isPrimary||e.target.closest('.control, #access, #warning, dialog')){if(!trace.hidden)restorePointer();return}
+ if(!pointerCanMove()||!e.isPrimary||e.target.closest('.control, #access, #warning, #lightMenu, #featured, dialog')){if(!trace.hidden)restorePointer();return}
  if(d.pass&&!manualPass){restorePointer();manualPass=true}
  if(e.pointerType==='mouse'){
    trace.style.transform='translate3d('+e.clientX+'px,'+e.clientY+'px,0)';
@@ -580,7 +638,8 @@ async function boot(){
  init=false;soundUI();sync();resize();
  perf.ready=true;perf.readyAt=Math.round(performance.now());
  sillage.start(relief);
- if(queued)launch()
+ if(location.hash==='#work')finish(false);
+ else if(queued)launch()
 }
 document.body.classList.add('boot');
 stage.style.backgroundImage='url('+poster()+')';
@@ -599,6 +658,7 @@ function onLevel(){
 }
 function spritz(){consumeSpray();onLevel()}
 const sillage=mountSillage({
+ city(){location.assign(cityUrl())},
  get quiet(){return quiet||lost},
  get busy(){return tour.active||panel.open},
  get en(){return tour.language!=='de'},

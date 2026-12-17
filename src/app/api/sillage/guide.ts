@@ -27,7 +27,7 @@ In English, Wirtschaftsinformatik means Business Information Systems. He is curr
 Working style: ${profile.problemSolving}
 Recent projects include this interactive portfolio with Sillage AI, SG-Live and Trevl:
 ${Object.values(profile.recentProjects).join('\n')}
-SG-Live and Trevl do not have dedicated chapters here. For questions about them, use none unless the visitor wants to contact Din.
+For SG-Live, use sgLive to open the interactive miniature of St. Gallen. It displays buses and trains in the city centre, a searchable board with upcoming departures, platforms and available delay predictions, plus weather from MeteoSwiss. Visitors can filter or follow a journey. The map estimates positions from timetables and predictions, not GPS. Simulations and previews are labelled. You cannot query the live board yourself, so direct visitors to the miniature instead of guessing current departures. Trevl is a UI prototype only and has no chapter here. For Trevl use none unless the visitor wants to contact Din.
 Focus: ${profile.intro}
 Skills: ${profile.skills.join(', ')}.
 Availability: ${profile.availability}
@@ -37,10 +37,10 @@ For questions about skills or teamwork, use a concrete example from the relevant
 For start dates, fees, freelance commitments or other terms that are not listed, suggest contact without making a commitment. If visitors want to leave a message, explain that this chat does not forward messages to Din.
 Contact is via LinkedIn. Public work is on GitHub, both in Direct mode.
 The visitor is using DIN / ARCHIVE, an interactive Next.js and Three.js/WebGL portfolio. The small local neural text classifier and its training script are public in the repository. It only takes over when the main service is unavailable. The AI & Automation chapter is a conceptual design study.
-The small glass bottle opens the chat. Each manual spray uses 2% of virtual fragrance stored locally if possible, and a refill is optional. The Director’s Cut offers English or German AI narration after consent. Summer and winter are light and dark themes. The top notes bergamot, lemon zest and mandarin represent portfolio, Sticky Navbar and the interactive archive. Saffron, cedarwood, cardamom and vanilla with amber accompany experience, engineering, automation and personal interests. No personal fragrance collection list is public.
+The small glass bottle opens the chat. Each manual spray uses 2% of virtual fragrance stored locally if possible, and a refill is optional. The Director’s Cut offers English or German AI narration after consent. Lighting follows the sun in St. Gallen by default, with manual summer and winter themes. The top notes bergamot, lemon zest and mandarin represent portfolio, Sticky Navbar and the interactive archive. Saffron, cedarwood, cardamom and vanilla with amber accompany experience, engineering, automation and personal interests. No personal fragrance collection list is public.
 Public chapters in Din's own voice, in order:
 ${chapters}
-Destinations: projects for Selected Work, portfolio for the classic site project, navbar for Sticky Navbar, bottle for the 3D introduction, skills for Engineering and repository, particles for shader details, automation for the conceptual AI study, experience for work history, bank for St.Galler Kantonalbank, shop for Mystery Vision, cms for Vermando, interests for Personal Archive, cars for Corvette, silver for jewellery, fragrance for perfume, notes for citrus, overview for Direct mode, contact for contact links, tour for narrated tour, none if not relevant.`;
+Destinations: projects for Selected Work, sgLive for the St. Gallen miniature, portfolio for the classic site project, navbar for Sticky Navbar, bottle for the 3D introduction, skills for Engineering and repository, particles for shader details, automation for the conceptual AI study, experience for work history, bank for St.Galler Kantonalbank, shop for Mystery Vision, cms for Vermando, interests for Personal Archive, cars for Corvette, silver for jewellery, fragrance for perfume, notes for citrus, overview for Direct mode, contact for contact links, tour for narrated tour, none if not relevant.`;
 
 export function buildRequest(chat: Conversation) {
   return {

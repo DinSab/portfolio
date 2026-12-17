@@ -3,8 +3,26 @@
  border-radius:22px;min-width:70px;justify-content:center
 }
 #season svg{width:18px;height:18px}
-#season svg:first-child,#season[aria-pressed=true] svg:last-child{opacity:.57}
-#season svg:last-child,#season[aria-pressed=true] svg:first-child{opacity:1;color:var(--warm)}
+#season svg:first-child,[data-season=summer] #season svg:last-child{opacity:.57;color:inherit}
+#season svg:last-child,[data-season=summer] #season svg:first-child{opacity:1;color:var(--warm)}
+#lightMenu{position:fixed;z-index:15;width:min(247px,calc(100vw - 24px));border:1px solid #b9987040;border-radius:15px;background:#161413;color:var(--paper);box-shadow:0 12px 40px #0002;padding:7px}
+[data-season=summer] #lightMenu{background:#fff9f1}
+#lightMenu button{display:block;position:relative;text-align:left;padding:11px 14px;min-height:43px;font-size:13px;width:100%;border-radius:9px}
+#lightMenu small{display:block;font-size:11px;margin-top:4px;opacity:.76;font-variant-numeric:tabular-nums}
+#lightMenu button:hover,#lightMenu button[aria-pressed=true]{background:#be956b1a;color:var(--warm)}
+#lightMenu button[aria-pressed=true]:after{content:"";position:absolute;right:13px;top:17px;background:currentColor;border-radius:50%;width:6px;height:6px}
+#featured{position:absolute;bottom:max(3.5vh,env(safe-area-inset-bottom));left:calc(50% + 72px);display:flex;align-items:center;min-height:44px;gap:8px;text-decoration:none;font-size:12px;letter-spacing:.04em}
+#featured svg{width:30px}
+#featured span{transition:transform .22s}
+#featured:hover span{transform:translate(2px,-2px)}
+#words a.cityLink{margin-left:1.35em}
+@media(max-width:580px),(max-height:610px){#featured{bottom:max(10px,env(safe-area-inset-bottom));left:calc(50% + 44px);font-size:11px;gap:4px}#featured svg{display:none}}
+@media(max-width:365px){#featured{left:calc(50% + 39px)}#featured span{display:none}}
+@media(max-width:410px){
+ .still:not(.fallback) #reset{left:44%}
+ .still:not(.fallback) #featured{left:calc(44% + 38px)}
+}
+:root:not([data-sky=manual]) .fallback #stage:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at var(--sun-x) 27%,rgba(255,142,62,calc(var(--sun-warmth) * .35)),transparent 70%);pointer-events:none}
 #season:after{content:"";width:1px;height:15px;position:absolute;right:-12px;background:currentColor;opacity:.28}
 #season:hover svg{transform:scale(1.13)}
 @media(max-width:700px){#season{min-width:47px;right:calc(var(--pad) + 104px);gap:4px}#season:after{right:-6px}}

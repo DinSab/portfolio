@@ -63,6 +63,13 @@ it.each([
   expect(reply.answer).toMatch(expected);
 });
 
+it('offers a local, allowlisted city destination and identifies the Trevl prototype', async () => {
+  const sgLive = await response('Was ist SG-Live?', false);
+  expect(sgLive.action).toEqual({ kind: 'openProject', project: 'sgLive' });
+  expect(valid(sgLive.action)).toBe(true);
+  expect((await response('Wie funktioniert Trevl?', false)).answer).toContain('UI-Prototyp');
+});
+
 it('uses just the previous public topic to answer a follow-up', async () => {
   const first = await response('Was hat Din bei der Bank gemacht?', true);
   expect(first.de).toBe(true);

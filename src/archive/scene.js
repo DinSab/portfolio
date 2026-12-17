@@ -2,7 +2,7 @@ import {readLevel} from './level';
 import {wakeField} from './wake.js';
 import {createMolecule} from './molecule.js';
 import {reservoir} from './tide.js';
-import {summer} from './season.js';
+import {summer,daylight} from './season.js';
 import * as T from 'three';
 import {flacon} from './flacon.js';
 import {createMist} from './mist.js';
@@ -15,6 +15,7 @@ uniform vec2 foot;
 uniform float asp, mag, fade, idle, veil, route, inhale, age;
 uniform sampler2D ribbon,sunlight;
 uniform float summer;
+uniform vec3 daylight;
 vec3 diffuse(vec2 uv,vec2 radius){
  vec3 col=texture2D(ribbon,uv).rgb*.09;
  for(int i=1;i<=22;i++){
@@ -89,6 +90,17 @@ void main(){
    vec3 airy=mix(paper,sky,.14)+grain*.013;
    col=mix(airy,sky,fade)+grain*.017;
  }
+ if(daylight.x>.5){
+   float sun=beam(v.x-daylight.z*.82,.89)*beam(v.y-.47,.94);
+   vec3 honey=mix(vec3(1.,.49,.20),vec3(.99,.65,.39),smoothstep(-.6,.5,-daylight.z));
+   if(summer>.5){
+     col+=sun*vec3(.045,.023,.001);
+     col=mix(col,honey,daylight.y*(.12+.32*sun));
+   }else{
+     col+=vec3(.013,.025,.049)*(.25+.75*sun);
+     col+=honey*sun*.23*daylight.y;
+   }
+ }
  if(veil>0.){
    bool phone=asp<1.15;
    float drift=.024*sin(age*.3)+route*.082;
@@ -134,7 +146,7 @@ export function engine(perf,container,contextLost,relief,lightMap){
  sunlight.wrapS=sunlight.wrapT=T.RepeatWrapping;
  if(lightMap){sunlight.image=lightMap;sunlight.needsUpdate=true}
  const water=reservoir(common.swirl.value);
- const env={summer,sunlight:{value:sunlight},veil:{value:0},route:{value:0},inhale:{value:0},age:{value:0},ribbon:{value:buffer.texture},foot:{value:new T.Vector2()},mag:{value:1},asp:{value:1},fade:{value:1}};
+ const env={summer,daylight,sunlight:{value:sunlight},veil:{value:0},route:{value:0},inhale:{value:0},age:{value:0},ribbon:{value:buffer.texture},foot:{value:new T.Vector2()},mag:{value:1},asp:{value:1},fade:{value:1}};
  const bg=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:env,vertexShader:bgVert,fragmentShader:bgFrag,depthWrite:false,depthTest:false}));
  bg.renderOrder=-10;bg.frustumCulled=false;scene.add(bg);
  const star={pulse:{value:0},aspect:{value:1},at:{value:new T.Vector2()}};

@@ -2,7 +2,7 @@ import { classify, interpret } from './inference';
 import { isCompletion, maxHistory, maxQuestion, type Exchange } from './chat-contract';
 
 export type Action =
-  | { kind: 'openProject'; project: 'portfolio' | 'navbar' | 'archive' }
+  | { kind: 'openProject'; project: 'portfolio' | 'navbar' | 'archive' | 'sgLive' }
   | { kind: 'navigateToChapter'; chapter: 0 | 1 | 2 | 3 | 4; detail: 0 | 1 | 2 }
   | {
       kind:
@@ -16,7 +16,7 @@ export function valid(a: unknown): a is Action {
     keys = Object.keys(item).sort().join(',');
   switch (item.kind) {
     case 'openProject':
-      return keys === 'kind,project' && ['portfolio', 'navbar', 'archive'].includes(item.project as string);
+      return keys === 'kind,project' && ['portfolio', 'navbar', 'archive', 'sgLive'].includes(item.project as string);
     case 'navigateToChapter':
       return (
         keys === 'chapter,detail,kind' &&
@@ -143,22 +143,22 @@ const records = {
     chapter(2, 2),
   ],
   projects: [
-    'Din recently worked on this interactive portfolio with Sillage AI, SG-Live, a 3D map of St. Gallen, and Trevl, a travel planner he worked on with a hackathon team.',
-    'Zuletzt hat Din an diesem interaktiven Portfolio mit Sillage AI und an SG-Live gearbeitet, einer 3D-Karte von St. Gallen. Beim Hackathon hat er mit seinem Team die Reiseplanungs-App Trevl entwickelt.',
-    'Explore this archive',
-    'Dieses Archiv entdecken',
-    { kind: 'openProject', project: 'archive' },
+    'Din recently worked on this portfolio with Sillage AI, SG-Live, a 3D map of St. Gallen, and Trevl, a travel planning UI prototype his team designed at a hackathon.',
+    'Zuletzt hat Din an diesem Portfolio mit Sillage AI und an SG-Live gearbeitet, einer 3D-Karte von St. Gallen. Beim Hackathon entstand mit seinem Team Trevl, ein UI-Prototyp für die Reiseplanung.',
+    'Explore SG-Live',
+    'SG-Live erkunden',
+    { kind: 'openProject', project: 'sgLive' },
   ],
   sgLive: [
     'SG-Live is an interactive 3D map of St. Gallen. You can check parking availability, weather and roadworks. Bus and train positions are estimates.',
     'SG-Live ist eine interaktive 3D-Karte von St. Gallen. Sie zeigt freie Parkplätze, Wetter und Baustellen. Die Positionen von Bussen und Zügen sind Schätzungen.',
-    'Ask Din about SG-Live',
-    'Din zu SG-Live kontaktieren',
-    { kind: 'openContact' },
+    'Explore buses and trains',
+    'Busse und Züge erkunden',
+    { kind: 'openProject', project: 'sgLive' },
   ],
   trevl: [
-    'Din worked on Trevl with a hackathon team. The app lets travellers plan a multi-city trip on a map and preview changes suggested in the chat before confirming them.',
-    'Trevl ist ein Hackathon-Projekt von Din und seinem Team. Mit der App kannst du eine Reise mit mehreren Städten auf einer Karte planen. Änderungen aus dem Chat siehst du als Vorschau, bevor du sie übernimmst.',
+    'Din and his hackathon team built the UI prototype for Trevl. Its screens show a map, a multi-city itinerary and a preview of suggested changes. The chat integration is unfinished.',
+    'Trevl ist ein UI-Prototyp, den Din mit seinem Team an einem Hackathon entwickelt hat. Die Ansichten zeigen eine Karte, eine Reise mit mehreren Städten und eine Vorschau auf Änderungen. Die Chat-Anbindung ist noch offen.',
     'Ask Din about Trevl',
     'Din zu Trevl kontaktieren',
     { kind: 'openContact' },

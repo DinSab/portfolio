@@ -9,6 +9,18 @@
 - Keep raw recordings and voice model files outside the public site. Only the final MP3 tracks belong in the release.
 - The [classic portfolio](https://www.din-sabic.ch/classic) remains available with its original sections. Old section links redirect to it.
 
+## SG-Live and local daylight
+
+Open `/sg-live?lang=de` or `/sg-live?lang=en` for the interactive city miniature. Choose a bus or train on the map or in the searchable board. The board offers a preview for upcoming departures. Drag to pan, use the zoom controls or the keyboard, and press Home to restore the overview. The static model uses an orthographic projection, cached in a canvas so it works without WebGL.
+
+The server endpoint `/api/st-gallen/traffic` reads public station boards for the city centre and nearby approaches, using [transport.opendata.ch](https://transport.opendata.ch/docs.html). Timetable data from [opentransportdata.swiss](https://opentransportdata.swiss/). It fetches a fixed set of boards, shares requests per minute and needs no access token. The map estimates vehicle progress between scheduled stops using real-time predictions where available. The vehicles do not transmit GPS positions to the portfolio. Partial results are marked. If all sources fail, the site switches to a labelled simulation.
+
+The miniature and the archive calculate light from the sun's approximate elevation in St. Gallen. Display times use `Europe/Zurich`. Manual summer and winter modes are remembered in `din-archive.season`. To preview a mode for one visit, add `season=summer`, `season=winter` or `season=auto` to the query string.
+
+- [Map data](public/sg-live/altstadt.json) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), provided under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Footprints, green spaces, trees, roads and railways are cropped and simplified. Building heights, roofs and façades are illustrative.
+- [Bus corridors](public/sg-live/strecken.json) from [RIZ Stadt St.Gallen, Liniennetz VBSG](https://daten.stadt.sg.ch/explore/dataset/ov-vbsg/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Sections are cropped, simplified and joined. [Rail segments](public/sg-live/gleise.json) are derived from OpenStreetMap under the same ODbL 1.0 terms as the map above. All coordinates are rounded local metres east and south of 9.37445° E, 47.4248° N.
+- The server route `/api/st-gallen` retrieves the STG station's 10-minute temperature and precipitation readings from [MeteoSwiss SwissMetNet](https://opendatadocs.meteoswiss.ch/a-data-groundbased/a1-automatic-weather-stations). It needs no API key. Source: MeteoSwiss. When precipitation is measured, the scene uses snow up to 1 °C and rain above that. A missing or stale reading leaves the observation blank and the manual weather controls available.
+
 ## Sillage AI
 
 Choose “Ask Sillage AI” on the opening screen or press the small bottle after the intro. Sillage answers general questions in German and English as well as questions about Din’s projects, work history, studies and availability. General answers use model knowledge without live web access. For answers about Din, the server supplies selected public facts from `src/data/profile.json` and the archive. The visitor chooses whether to follow a suggested link or start the tour.

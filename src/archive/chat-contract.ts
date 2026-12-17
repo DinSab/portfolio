@@ -5,6 +5,7 @@ export const maxHistory = 3;
 export const destinations = [
   'none',
   'projects',
+  'sgLive',
   'portfolio',
   'navbar',
   'bottle',
