@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "public/schrank/ai/runtime/**", // Vendored ONNX Runtime Web
   ]),
 ]);
 

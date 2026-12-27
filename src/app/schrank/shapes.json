@@ -1,0 +1,98 @@
+{
+  "bag": {
+    "aspect": 0.891566265060241,
+    "shape": "00000079900000001ac176000004cb100b10028d800004901571000000624956754555585fffffeffefd7ffffffffffbbffffffffff99ffffffffff65ffffffffff2048cbbbbb940"
+  },
+  "blazer": {
+    "aspect": 0.9347181008902077,
+    "shape": "00016dd71000004dffffd50002ffffffff3009ffffffffa01effffffffe15ffffffffff6affffffffffbdffffffffffddffffffffffdaffffffffffb6ffffffffff704bcd99dcb51"
+  },
+  "cap": {
+    "aspect": 1.4479638009049773,
+    "shape": "0000037a800000005ffffd300002dfffffc10006fffffff60008fffffffa000bfffffffc002efffffffd009ffffffffc09fffffffab79c8effffb1006203dffe300000002ab30000"
+  },
+  "cargo": {
+    "aspect": 0.6228571428571429,
+    "shape": "006cccccd60000dffffffd0006ffffffff500cffffffffd02ffffffffff26ffffedffff66ffffcbffff69ffffaaffff9bffff99ffffbcffffabffffcaffff78ffffa399aa22aa994"
+  },
+  "chinos": {
+    "aspect": 0.6060606060606061,
+    "shape": "007cbbabba0001efffffff3007ffffffffa00cffffffffe12ffffffffff46fffffeffff78ffffedffff99ffffbcffffabffffbbffffbcffffaaffffcbffff99ffffc7dddd54dddd9"
+  },
+  "court": {
+    "aspect": 2.3566433566433567,
+    "shape": "000000061000000002af304400000bff40970000afff85f9000afffffffb009ffffffffc1afffffffffd8ffffffffffdcffffffffffddffffffffffd8ffffffffffc038bba988763"
+  },
+  "denim": {
+    "aspect": 1.0560747663551402,
+    "shape": "00004cd500000018efffa20001affffffd1004ffffffff700bffffffffe13ffffffffff58ffffffffff9bffffffffffbdffffffffffdcffffffffefd9feffffffefb5b75566556b7"
+  },
+  "field": {
+    "aspect": 1.0058997050147493,
+    "shape": "00003dd40000003bffffa20001effffffc0008ffffffff401effffffffb05ffffffffff19ffffffffff6cffffffffffadffffffffffcdffffffffffdadeffffffdfb005676766411"
+  },
+  "hoodie": {
+    "aspect": 0.9823008849557522,
+    "shape": "0000adda00000005ffff5000001bffffc20000bffffffc0005ffffffff700dffffffffe05ffffffffff5affffffffffbdffffffffffddffffffffffdbfeffffffdfa3b68655585b3"
+  },
+  "jeans": {
+    "aspect": 0.7485549132947977,
+    "shape": "000bcbbcb000004ffffff50000affffffc0001efffffff2006fffeefff700bfffddfffc01efffcbffff15ffffaaffff59ffff89ffff8cffff68ffffadffff45ffffd799ab01cba97"
+  },
+  "knit": {
+    "aspect": 0.9969879518072289,
+    "shape": "0003abac5000005ffffffb0001efffffff5008ffffffffb00efffffffff25ffffffffff69ffffffffffacffffffffffcdffffffffffdcffffffffffb6fceeddefff5087100002a50"
+  },
+  "leather": {
+    "aspect": 1.021604938271605,
+    "shape": "00003cd600000019ffffb20000bffffffe1005ffffffff900cffffffffe14ffffffffff69ffffffffffacffffffffffddffffffffffcaffffffffff94fcaabbaaef2068000000950"
+  },
+  "loafer": {
+    "aspect": 2.080246913580247,
+    "shape": "000001500000000007d104c400008fe4aff70000cffffff90019fffffffa3efffffffffb8ffffffffffb9ffffffffffcdffffffffffddffffffffffd6fffffd6affc0159b9204641"
+  },
+  "oxford": {
+    "aspect": 0.9595375722543352,
+    "shape": "00004dd600000009ffffb100009ffffffb0005ffffffff500cffffffffc03ffffffffff37ffffffffff9affffffffffcdffffffffffc9ffffffffff85feffffffdf41218cddc7130"
+  },
+  "pleats": {
+    "aspect": 0.708092485549133,
+    "shape": "000bcbbcb000005ffffff50000cffffffb0001ffffffff1005ffffffff6009ffffffff900dffffffffd01ffffeeffff14ffffddffff57ffffbbffff8bffff99ffffb7acdd65ddca7"
+  },
+  "polo": {
+    "aspect": 1.1003236245954693,
+    "shape": "00006cc70000003cffffc30003effffffe403effffffffe3affffffffffa2dffffffffd203bffffffb30007ffffff700008ffffff900008ffffff900009ffffffa10008dddccd810"
+  },
+  "redcap": {
+    "aspect": 1.396551724137931,
+    "shape": "0000047a600000008ffffc200005ffffffc10009fffffff6001cfffffffa002efffffffd003ffffffffd008ffffffffc06fffffff9975ddfffffa0009307effd200000003ab30000"
+  },
+  "retro": {
+    "aspect": 2.425531914893617,
+    "shape": "000000560042000005fd109600003efe20d80003efffccfa004efffffffc03effffffffd3efffffffffdaffffffffffdcffffffffffddffffffffffd9ffffffffff9059bb9754310"
+  },
+  "runner": {
+    "aspect": 2,
+    "shape": "000000450000000001db0120000009fc07c000004fff7cf10003effffff4004efffffff65efffffffff7cffffffffffadffffffffffb8ffffffffffd1bffffcdfffb0059a8028871"
+  },
+  "shades": {
+    "aspect": 2.3194444444444446,
+    "shape": "27bb60000000dffb96000000dfe10a100000bff9063000009ffecfd714db8ffeefffefe86ffc9ffffe524ff96fefa00008f64fef600000413fff500000000cff2000000001990000"
+  },
+  "shorts": {
+    "aspect": 1.0776397515527951,
+    "shape": "003caaabb200008ffffff60001dffffffb1004ffffffff3008ffffffff701cffffffffb12ffffffffff15ffffffffff48ffffffffff8bffffddffffbbffffaafffe80248c56c6200"
+  },
+  "tee": {
+    "aspect": 1.137123745819398,
+    "shape": "00019ab92000003dffffe40002cffffffd2008ffffffff904ffffffffff4affffffffffa1affffffffa101affffffa10009ffffffa0001affffffa1001affffffa10008ccccde910"
+  },
+  "washed": {
+    "aspect": 1.1475409836065573,
+    "shape": "0002aaa92000004dffffe40002dffffffd2009ffffffffa05ffffffffff6affffffffff91bffffffffa102cffffffb1001affffff90001bffffffa0001affffffa00008dccccd800"
+  },
+  "zip": {
+    "aspect": 0.9820359281437125,
+    "shape": "0004bddb3000000bffff9000008ffffff80003ffffffff3009ffffffff900effffffffe04ffffffffff49ffffffffff8cffffffffffbdffffffffffdafdffffffdfa2d45443453c2"
+  }
+}

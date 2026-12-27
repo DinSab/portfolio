@@ -9,6 +9,10 @@
 - Keep raw recordings and voice model files outside the public site. Only the final MP3 tracks belong in the release.
 - The [classic portfolio](https://www.din-sabic.ch/classic) remains available with its original sections. Old section links redirect to it.
 
+## Drawer
+
+Open `/schrank` directly. The German wardrobe is a separate static Next.js route. The archive and classic portfolio do not import or prefetch it. See [Drawer](src/app/schrank/README.md) for photo processing, backup, model provenance and performance checks.
+
 ## SG-Live and local daylight
 
 Open `/sg-live?lang=de` or `/sg-live?lang=en` for the interactive city miniature. Choose a bus or train on the map or in the searchable board. The board offers a preview for upcoming departures. Drag to pan, use the zoom controls or the keyboard, and press Home to restore the overview. The static model uses an orthographic projection, cached in a canvas so it works without WebGL.
