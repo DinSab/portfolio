@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { ArrowUpRight, Download, HardDrive, Upload } from "lucide-react";
-import { isSample, type Wardrobe } from "./model";
+import type { Wardrobe } from "./model";
 import { downloadBackup, readBackup, type Photos } from "./store";
 import { Modal } from "./ui";
 import css from "./drawer.module.css";
@@ -17,7 +17,6 @@ export default function Settings({ close, data, photos, replace }: Props) {
   const [backup, setBackup] = useState<Awaited<ReturnType<typeof readBackup>>>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const samples = data.pieces.filter(p => isSample(p.id)).length;
   async function handle(task: () => Promise<void>) {
     setError("");
     setBusy(true);
@@ -27,19 +26,15 @@ export default function Settings({ close, data, photos, replace }: Props) {
   }
   return <Modal title="Einstellungen" close={() => { if (!busy) close(); }}>
     {backup ? <div className={css.stack}>
-      <p>Dieses Backup enthält {backup.photos.size === 1 ? "ein eigenes Piece" : backup.photos.size + " eigene Pieces"} und {backup.data.looks.length === 1 ? "ein gespeichertes Outfit" : backup.data.looks.length + " gespeicherte Outfits"}. Beim Wiederherstellen wird der aktuelle Schrank auf diesem Gerät ersetzt.</p>
+      <p>Dieses Backup enthält {backup.data.pieces.length === 1 ? "ein Piece" : backup.data.pieces.length + " Pieces"} und {backup.data.looks.length === 1 ? "ein gespeichertes Outfit" : backup.data.looks.length + " gespeicherte Outfits"}. Beim Wiederherstellen wird der aktuelle Schrank auf diesem Gerät ersetzt.</p>
       <div className={css.actions}>
         <button className={css.secondary} disabled={busy} onClick={() => setBackup(undefined)}>Abbrechen</button>
         <button className={css.primary} disabled={busy} onClick={() => handle(() => replace(backup.data, backup.photos))}>{busy ? "Speichert …" : "Wiederherstellen"}</button>
       </div>
     </div> : <div className={css.stack}>
-      <div className={css.info}><HardDrive/><div><b>{photos.size === 1 ? "1 eigenes Piece" : photos.size + " eigene Pieces"} · {data.looks.length === 1 ? "1 gespeichertes Outfit" : data.looks.length + " gespeicherte Outfits"}</b>
+      <div className={css.info}><HardDrive/><div><b>{data.pieces.length === 1 ? "1 Piece" : data.pieces.length + " Pieces"} · {data.looks.length === 1 ? "1 gespeichertes Outfit" : data.looks.length + " gespeicherte Outfits"}</b>
         <p>Deine Fotos und Looks liegen in diesem Browser. Wenn du die Websitedaten löschst oder das Gerät wechselst, brauchst du ein Backup.</p></div>
       </div>
-      {!!samples && <label className={css.check}>
-        <input type="checkbox" disabled={busy} checked={data.demo} onChange={e => { const demo = e.target.checked; void handle(() => replace({ ...data, demo })); }}/>
-        {samples} Beispiel-Pieces anzeigen und mitmischen
-      </label>}
       <div className={css.actions}>
         <button className={css.primary} disabled={busy} onClick={() => handle(() => downloadBackup(data, photos))}><Download size={17}/>Backup sichern</button>
         <button className={css.secondary} disabled={busy} onClick={() => file.current?.click()}><Upload size={17}/>Importieren</button>

@@ -1,26 +1,30 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Check, CloudOff, ImagePlus, LoaderCircle, Pin, ScanLine, Trash2, Upload } from "lucide-react";
-import { categories, isSample, statuses, styles, usable, type Piece } from "./model";
+import { Check, CloudOff, ImagePlus, ListPlus, LoaderCircle, PenLine, Pin, ScanLine, Trash2, Upload } from "lucide-react";
+import { categories, newId, statuses, styles, usable, type Piece } from "./model";
 import { Colours, Modal, Photo, Select, type Source } from "./ui";
 import type { Photo as Analysis } from "./photo";
 import css from "./drawer.module.css";
 
 type EditorProps = {
   piece?: Piece;
-  first: boolean;
+  manual: boolean;
+  openList: () => void;
   source: Source;
   close: () => void;
   remove: (piece: Piece) => Promise<void>;
-  change: (piece: Piece, image?: Blob, hideDemo?: boolean) => Promise<void>;
+  change: (piece: Piece, image?: Blob) => Promise<void>;
   pinned: boolean;
   pin: (piece: Piece) => void;
 };
 
-export function Editor({ piece, first, source, close, remove, change, pinned, pin }: EditorProps) {
-  const [draft, setDraft] = useState(piece);
+function blank(): Piece {
+  return { id: newId(), name: "", category: "Oberteile", colour: "Schwarz", status: "Verfügbar", favourite: false, styles: ["Casual"] };
+}
+
+export function Editor({ piece, manual, openList, source, close, remove, change, pinned, pin }: EditorProps) {
+  const [draft, setDraft] = useState(() => piece ?? (manual ? blank() : undefined));
   const [photo, setPhoto] = useState<Analysis>();
   const [crop, setCrop] = useState(true);
-  const [keepDemo, setKeep] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -32,20 +36,18 @@ export function Editor({ piece, first, source, close, remove, change, pinned, pi
   const input = useRef<HTMLInputElement>(null);
   const more = index + 1 < files.length;
   const current = files[index];
-  async function processFile(file: File) {
+  async function processFile(file: File, keep?: Piece) {
     const controller = new AbortController();
     job.current = controller;
     setError("");
     setBusy(true);
-    setPhoto(undefined);
-    setDraft(undefined);
+    if (!keep) { setPhoto(undefined); setDraft(undefined); }
     try {
       const { analyse } = await import("./photo");
       const result = await analyse(file, controller.signal);
       setPhoto(result);
       setCrop(!!result.cut);
-      const id = "p-" + Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
-      setDraft({ id, name: result.name, colour: result.colour, category: result.category,
+      setDraft(keep ? { ...keep } : { id: newId(), name: result.name, colour: result.colour, category: result.category,
         status: "Verfügbar", favourite: false, styles: result.styles });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Das Foto konnte nicht geladen werden.");
@@ -68,7 +70,7 @@ export function Editor({ piece, first, source, close, remove, change, pinned, pi
     e.preventDefault();
     if (saving || !draft || !draft.name.trim() || !draft.styles.length) return;
     setSaving(true);
-    await change({ ...draft, name: draft.name.trim() }, crop ? photo?.cut : photo?.original, !piece && first && !keepDemo);
+    await change({ ...draft, name: draft.name.trim() }, crop ? photo?.cut : photo?.original);
     setSaving(false);
     next();
   }
@@ -85,6 +87,10 @@ export function Editor({ piece, first, source, close, remove, change, pinned, pi
       </button>
       {error && <p role="alert" className={css.danger}>{current?.name} · {error}</p>}
       {more && <button className={css.secondary} onClick={next}>Dieses Foto überspringen</button>}
+      <div className={css.actions}>
+        <button className={css.secondary} onClick={() => { setError(""); setFiles([]); setDraft(blank()); }}><PenLine size={16}/>Ohne Foto</button>
+        <button className={css.secondary} onClick={openList}><ListPlus size={17}/>Liste einfügen</button>
+      </div>
       <div className={css.info}><ScanLine/><div><b>Ein Piece pro Foto</b><p>Fotografiere es möglichst ganz und vor einem ruhigen Hintergrund. Prüfe danach Freistellung, Farbe und Style.</p></div></div>
       <div className={css.info}><CloudOff/><div><b>Nur auf diesem Gerät</b><p>Die Fotos bleiben in diesem Browser. Für die Freistellung werden beim ersten Mal rund 16 MB geladen.</p></div></div>
     </div> : removing ? <div className={css.stack}>
@@ -94,9 +100,15 @@ export function Editor({ piece, first, source, close, remove, change, pinned, pi
       </div>
     </div> : <form className={css.stack} onSubmit={submit}>
       <div className={css.editTop}>
-        <div className={css.preview}>
+        <input ref={input} type="file" hidden accept="image/*" onChange={e => {
+          const image = e.target.files?.[0];
+          if (image) void processFile(image, draft);
+          e.target.value = "";
+        }}/>
+        <button type="button" className={css.preview} onClick={() => input.current?.click()} aria-label={photo || source(draft.id) ? "Foto ändern" : "Foto ergänzen"}>
           <Photo src={photo ? crop ? photo.cut : photo.original : source(draft.id)} alt={draft.name}/>
-        </div>
+          <span><ImagePlus size={16}/>{photo || source(draft.id) ? "Foto ändern" : "Foto ergänzen"}</span>
+        </button>
         <div className={css.fields}>
           <label>Name<input required maxLength={55} value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })}/></label>
           <fieldset><legend>Kategorie</legend>
@@ -107,6 +119,7 @@ export function Editor({ piece, first, source, close, remove, change, pinned, pi
           </fieldset>
         </div>
       </div>
+      {error && <p role="alert" className={css.danger}>{error}</p>}
       {photo?.cut ? <label className={css.check}><input type="checkbox" checked={crop} onChange={e => setCrop(e.target.checked)}/> Hintergrund entfernen</label>
         : photo && <p>Keine zuverlässige Freistellung möglich. Du kannst das Original verwenden.</p>}
       <Colours value={draft.colour} change={colour => { if (colour !== "Alle") setDraft({ ...draft, colour }); }}/>
@@ -116,7 +129,6 @@ export function Editor({ piece, first, source, close, remove, change, pinned, pi
         </div>
       </fieldset>
       {piece && piece === draft && usable(piece) && <button type="button" className={css.pinAction} onClick={() => pin(piece)}><Pin size={16}/>{pinned ? "Fixierung lösen" : "Mit diesem Piece kombinieren"}</button>}
-      {!piece && first && <label className={css.check}><input type="checkbox" checked={keepDemo} onChange={e => setKeep(e.target.checked)}/> Beispiel-Pieces weiter anzeigen</label>}
       <div className={css.actions}>
         {piece && <button type="button" className={css.icon} aria-label="Piece löschen" onClick={() => setRemoving(true)}><Trash2 size={18}/></button>}
         {more && <button type="button" disabled={saving} className={css.secondary} onClick={next}>Überspringen</button>}
@@ -124,7 +136,6 @@ export function Editor({ piece, first, source, close, remove, change, pinned, pi
           {piece ? <Check size={18}/> : <Upload size={17}/>}{piece ? "Speichern" : more ? "Speichern & weiter" : "In den Schrank"}
         </button>
       </div>
-      {piece && isSample(piece.id) && <p className={css.muted}>Beispiel-Piece · Du kannst alle Beispiele in den Einstellungen ausblenden.</p>}
     </form>}
   </Modal>;
 }

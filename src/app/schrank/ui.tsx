@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import { ArrowDownUp, Check, ChevronDown, Heart, Pin, X } from "lucide-react";
-import { categories, colours, directionOptions, isSample, palette, slot, statuses, usable, type Piece, type Status, type Direction, type Colour } from "./model";
+import { categories, colours, directionOptions, palette, slot, statuses, usable, type Piece, type Status, type Direction, type Colour } from "./model";
 import css from "./drawer.module.css";
 
 export function Logo() {
@@ -52,6 +52,7 @@ export function Photo({ src, alt = "", className, lazy }: { src?: Blob | string;
     ref.current!.src = url;
     return () => URL.revokeObjectURL(url);
   }, [src]);
+  if (!src) return null;
   // Local, already downscaled blobs and alpha WebPs never go through an image service.
   // eslint-disable-next-line @next/next/no-img-element
   return <img ref={ref} className={className} src={typeof src === "string" ? src : undefined}
@@ -74,7 +75,8 @@ export function Tile({ piece, source, pinned, edit, update, pin }: {
 }) {
   return <article className={css.tile} data-pinned={pinned} data-ready={usable(piece)}>
     <button className={css.product} aria-label={piece.name + " bearbeiten"} onClick={edit}>
-      <span className={css.shot}><Photo src={source(piece.id)} lazy/></span>
+      {source(piece.id) ? <span className={css.shot}><Photo src={source(piece.id)} lazy/></span> :
+        <span className={css.colourTag}><i style={{background: palette[piece.colour]}}/>{piece.colour} · {piece.category}</span>}
       <strong>{piece.name}</strong>
     </button>
     <StatusControl piece={piece} change={status => update({ ...piece, status })}/>
@@ -93,6 +95,14 @@ export function Tile({ piece, source, pinned, edit, update, pin }: {
 export function Collage({ items, source, small = false }: { items: Piece[]; source: Source; small?: boolean }) {
   const filled = items.length > 2;
   const jacket = items.some(p => p.category === "Jacken");
+  if (items.some(p => !source(p.id))) {
+    return <span className={css.outfitList} data-small={small}>
+      {items.map(p => <span key={p.id}>
+        {source(p.id) ? <Photo src={source(p.id)}/> : <i style={{ background: palette[p.colour] }}/>}
+        <span><b>{p.name}</b><small>{p.colour} · {p.category}</small></span>
+      </span>)}
+    </span>;
+  }
   return <span className={css.collage} data-full={filled} data-layer={jacket} data-small={small}>
     {items.map((p, i) => <span className={css.cut} key={p.id} data-slot={slot(p)}
       style={{ "--order": i } as CSSProperties}>
@@ -109,12 +119,11 @@ export function Collage({ items, source, small = false }: { items: Piece[]; sour
   </span>;
 }
 
-export type Filters = { status: Status | "Alle"; style: Direction; colour: Colour | "Alle"; sort: "Standard" | "A–Z" | "Verfügbarkeit"; own: boolean };
-export const defaults: Filters = { status: "Alle", style: "Alle Styles", colour: "Alle", sort: "Standard", own: false };
+export type Filters = { status: Status | "Alle"; style: Direction; colour: Colour | "Alle"; sort: "Standard" | "A–Z" | "Verfügbarkeit" };
+export const defaults: Filters = { status: "Alle", style: "Alle Styles", colour: "Alle", sort: "Standard" };
 export function filterPieces(pieces: Piece[], filters: Filters, category: string, query: string) {
   const search = query.trim().toLowerCase();
   const result = pieces.filter(p => (category === "Alle" || p.category === category)
-    && (!filters.own || !isSample(p.id))
     && (filters.status === "Alle" || filters.status === p.status)
     && (filters.style === "Alle Styles" || p.styles.includes(filters.style))
     && (filters.colour === "Alle" || filters.colour === p.colour)
@@ -139,7 +148,7 @@ export function Colours({ value, change, all = false }: { value: string; change:
     {all && <button type="button" aria-label="Alle Farben" aria-pressed={value === "Alle"} onClick={() => change("Alle")}><X size={14}/></button>}
     {colours.map(c => <button type="button" key={c} style={{ background: palette[c] }}
       aria-label={c} title={c} aria-pressed={c === value} onClick={() => change(c)}>
-      {c === value && <Check size={15} color={["Weiss", "Beige", "Gelb"].includes(c) ? "black" : "white"}/>}
+      {c === value && <Check size={15} color={["Weiss", "Beige", "Gelb", "Offen"].includes(c) ? "black" : "white"}/>}
     </button>)}
   </div></fieldset>;
 }
@@ -158,7 +167,6 @@ export function FiltersDialog({ current, close, apply }: { current: Filters; clo
       <div className={css.row}><b><ArrowDownUp size={16}/> Sortieren</b>
         <Select label="Sortierung" options={["Standard", "A–Z", "Verfügbarkeit"] as const} value={draft.sort} change={sort => set({ ...draft, sort })}/>
       </div>
-      <label className={css.check}><input type="checkbox" checked={draft.own} onChange={e => set({ ...draft, own: e.target.checked })}/> Nur eigene Pieces</label>
       <div className={css.actions}>
         <button className={css.secondary} onClick={() => { apply(defaults); }}>Zurücksetzen</button>
         <button className={css.primary} onClick={() => apply(draft)}>Anwenden</button>

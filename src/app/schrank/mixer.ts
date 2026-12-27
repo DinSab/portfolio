@@ -13,6 +13,7 @@ type Options = {
 const neutrals = new Set(["Schwarz", "Grau", "Weiss", "Beige", "Navy"]);
 const family = { Blau: "cool", Grün: "cool", Lila: "cool", Oliv: "earth", Braun: "earth", Rot: "warm", Rosa: "warm", Orange: "warm", Gelb: "warm" };
 function harmony(a: Piece, b: Piece) {
+  if (a.colour === "Offen" || b.colour === "Offen") return 0.65;
   if (a.colour === b.colour) return 0.75;
   if (neutrals.has(a.colour) || neutrals.has(b.colour)) return 1;
   if (family[a.colour as keyof typeof family] === family[b.colour as keyof typeof family]) return 0.85;

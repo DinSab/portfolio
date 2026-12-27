@@ -2,18 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowUpRight, Bookmark, Check, ChevronDown, Grid2X2, Heart, Info, LockKeyhole,
+  ArrowUpRight, ArrowRight, Bookmark, Check, ChevronDown, Grid2X2, Heart, ImagePlus, ListPlus, LockKeyhole, PenLine,
   Pin, Plus, RefreshCw, Search, Settings as Gear, Shirt, Shuffle,
   SlidersHorizontal, X,
 } from "lucide-react";
 import {
-  conflicts, directionOptions, fresh, initialLook, isSample, matches, sameLook, usable, samples as demoPieces,
+  conflicts, directionOptions, fresh, matches, sameLook, usable, palette,
   type Direction, type Piece, type Wardrobe,
 } from "./model";
 import { compatibleItems, missing, mix } from "./mixer";
 import { loadWardrobe, type Photos } from "./store";
 import { Collage, defaults, filterPieces, FiltersDialog, Logo, Modal, Photo, shownCategories, Stars, Tile, type Filters } from "./ui";
 import { Editor } from "./Editor";
+import { ListDialog } from "./ListDialog";
 import Settings from "./Settings";
 import css from "./drawer.module.css";
 
@@ -23,17 +24,12 @@ const tabs = [
   { name: "Outfits", title: "Meine Outfits", icon: Bookmark },
 ] as const;
 type Tab = (typeof tabs)[number]["name"];
-type Dialog = "editor" | "filters" | "settings" | "outfit" | null;
+type Dialog = "editor" | "manual" | "list" | "filters" | "settings" | "outfit" | null;
 type Store = Awaited<ReturnType<typeof loadWardrobe>>;
-const visible = (w: Wardrobe) => w.pieces.filter(p => w.demo || !isSample(p.id));
 const itemsIn = (ids: string[], list: Piece[]) => ids.map(id => list.find(p => p.id === id)).filter((p): p is Piece => !!p);
 
 function startLook(w: Wardrobe) {
-  const pieces = visible(w);
-  if (pieces.every(p => isSample(p.id)) && initialLook.every(id =>
-    pieces.some(p => p.id === id && usable(p) && p.category === demoPieces.find(x => x.id === id)?.category))
-    && !w.looks.length && pieces.every(p => !p.favourite)) return initialLook;
-  return mix({ pieces, style: "Alle Styles", saved: w.looks.map(l => l.ids) });
+  return mix({ pieces: w.pieces, style: "Alle Styles", saved: w.looks.map(l => l.ids) });
 }
 
 export default function Drawer() {
@@ -51,7 +47,7 @@ export default function Drawer() {
   const [category, setCategory] = useState("Alle");
   const [filters, setFilters] = useState<Filters>(defaults);
   const [direction, setDirection] = useState<Direction>("Alle Styles");
-  const [outfit, setOutfit] = useState<string[]>(initialLook);
+  const [outfit, setOutfit] = useState<string[]>([]);
   const [pins, setPins] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -80,8 +76,7 @@ export default function Drawer() {
     };
   }, []);
 
-  const wardrobe = visible(data);
-  const samples = wardrobe.filter(p => isSample(p.id)).length;
+  const wardrobe = data.pieces;
   const available = wardrobe.filter(usable);
   const looks = data.looks.filter(l => l.ids.every(id => wardrobe.some(p => p.id === id)));
   const pool = tab === "Favoriten" ? wardrobe.filter(p => p.favourite) : wardrobe;
@@ -93,7 +88,7 @@ export default function Drawer() {
   const current = itemsIn(outfit, available);
   const needs = missing(current);
   const saved = looks.some(l => sameLook(l.ids, outfit));
-  const source = (id: string) => isSample(id) ? "/schrank/pieces/" + id + ".webp" : photos.get(id);
+  const source = (id: string) => photos.get(id);
   const close = () => setDialog(null);
 
   function notify(text: string) {
@@ -105,7 +100,7 @@ export default function Drawer() {
   async function save(next: Wardrobe, changed?: Photos, replace = false) {
     // In-place toggles can update immediately, but confirmations, editor close
     // and collection changes wait for the whole transaction to commit.
-    const optimistic = !changed && next.demo === data.demo && next.pieces.length === data.pieces.length;
+    const optimistic = !changed && next.pieces.length === data.pieces.length;
     if (optimistic) setData(next);
     setPending(n => n + 1);
     let written = !!store.current;
@@ -142,7 +137,7 @@ export default function Drawer() {
 
   function generate(base: Wardrobe, style: Direction, fixed: string[], previous: string[] = [], avoid?: string) {
     setMessage("");
-    const pieces = visible(base);
+    const pieces = base.pieces;
     const validPins = fixed.filter(id => pieces.some(p => p.id === id && usable(p) && matches(p, style)));
     const next = mix({ pieces, pins: validPins, style, previous, saved: base.looks.map(l => l.ids), avoid });
     setPins(validPins); setDirection(style); setOutfit(next);
@@ -154,11 +149,18 @@ export default function Drawer() {
     if (sameLook(outfit, next)) notify(pins.length ? "Löse eine Fixierung für mehr Kombinationen." : "Keine weitere Kombination für diesen Style.");
   }
 
-  async function changePiece(p: Piece, image?: Blob, hideDemo = false) {
+  async function addList(pieces: Piece[]) {
+    const next = { ...data, pieces: [...pieces, ...data.pieces] };
+    const written = await save(next);
+    switchTab("Schrank");
+    generate(next, "Alle Styles", []);
+    if (written) notify(pieces.length === 1 ? "Piece hinzugefügt" : pieces.length + " Pieces hinzugefügt");
+  }
+
+  async function changePiece(p: Piece, image?: Blob) {
     const prior = data.pieces.find(x => x.id === p.id);
     const next = {
       ...data,
-      demo: data.demo && !hideDemo,
       pieces: prior ? data.pieces.map(x => x.id === p.id ? p : x) : [p, ...data.pieces],
     };
     const done = save(next, image ? new Map([[p.id, image]]) : undefined);
@@ -248,11 +250,11 @@ export default function Drawer() {
     </header>
     {error && <p role="alert" className={css.warning}>{error}</p>}
     {!ready ? <div className={css.loading} aria-label="Schrank wird geöffnet" role="status"/> :
-    <main className={css.main}>
+    <main className={css.main} data-start={!wardrobe.length}>
       <section className={css.inventory} aria-label="Sammlung">
         <div className={css.heading}>
           <h1>{tabs.find(t => t.name === tab)?.title}<span>{count}</span></h1>
-          {tab !== "Outfits" && <div className={css.tools}>
+          {tab !== "Outfits" && !!wardrobe.length && <div className={css.tools}>
             <button className={css.searchButton} aria-label="Suchen" aria-pressed={searching} onClick={() => {
               if (searching) { setQuery(""); setSearching(false); }
               else { setSearching(true); requestAnimationFrame(() => searchBox.current?.focus()); }
@@ -262,7 +264,7 @@ export default function Drawer() {
             </button>
           </div>}
         </div>
-        {tab !== "Outfits" && <>
+        {tab !== "Outfits" && !!wardrobe.length && <>
           {searching && <label className={css.searchBox}><Search size={18}/><input ref={searchBox} value={query} type="search" placeholder="Name, Farbe oder Style suchen"
             onKeyDown={e => { if (e.key === "Escape") { setQuery(""); setSearching(false); } }} onChange={e => setQuery(e.target.value)}/></label>}
           <div className={css.categories}>
@@ -293,9 +295,13 @@ export default function Drawer() {
             </article>;
           })}
         </div>}
-        {!count && <div className={css.empty}>
+        {!wardrobe.length && tab === "Schrank" ? <div className={css.welcome}>
+          <h2>Wie möchtest du starten?</h2>
+          <button onClick={() => setDialog("list")}><ListPlus/><span><b>Liste einfügen</b><small>Mehrere Pieces auf einmal eintragen</small></span><ArrowRight/></button>
+          <button onClick={() => { setEditing(undefined); setDialog("manual"); }}><PenLine/><span><b>Ohne Foto</b><small>Ein Piece anlegen und später ein Foto ergänzen</small></span><ArrowRight/></button>
+          <button onClick={() => openEditor()}><ImagePlus/><span><b>Mit Foto</b><small>Auf deinem Gerät freistellen und Farben erkennen</small></span><ArrowRight/></button>
+        </div> : !count && <div className={css.empty}>
           {tab === "Outfits" ? <><Bookmark/><h2>Noch keine Outfits</h2><p>Speichere einen Look mit dem Lesezeichen im Mixer.</p></>
-            : !wardrobe.length ? <><Shirt/><h2>Dein erstes Piece</h2><p>Ein Foto reicht für den Anfang.</p><button className={css.primary} onClick={() => openEditor()}><Plus size={17}/>Piece hinzufügen</button></>
               : !pool.length ? <><Heart/><h2>Noch keine Favoriten</h2><p>Markiere deine Lieblingsstücke mit einem Herz.</p></>
                 : <><Search/><h2>Keine Treffer</h2><button className={css.secondary} onClick={resetFilters}>Alle Filter zurücksetzen</button></>}
         </div>}
@@ -304,9 +310,12 @@ export default function Drawer() {
         <div className={css.mixer}>
           <div className={css.row}>
             <h2><Stars/>Outfit-Mixer</h2>
-            {bookmarkButton}
+            {!!wardrobe.length && bookmarkButton}
           </div>
-          {current.length > 0 ? <button className={css.stage} onClick={() => { setMessage(""); setDialog("outfit"); }} aria-label="Outfit ansehen" title="Outfit ansehen und Pieces wechseln">
+          {!wardrobe.length ? <div className={css.firstLook}>
+            <h3>Dein erster Look</h3>
+            <p>Trag ein Oberteil, eine Hose und Schuhe ein. Der Mixer kombiniert deine verfügbaren Pieces nach Farbe und Style. Das geht auch ohne Fotos.</p>
+          </div> : current.length > 0 ? <button className={css.stage} onClick={() => { setMessage(""); setDialog("outfit"); }} aria-label="Outfit ansehen" title="Outfit ansehen und Pieces wechseln">
             <Collage items={current} source={source}/>
             <span className={css.inspect}>{current.length} {current.length === 1 ? "Piece" : "Pieces"} <ArrowUpRight size={15}/></span>
           </button> : <div className={css.empty}><Shirt/><h3>Keine passenden Pieces</h3>
@@ -314,23 +323,24 @@ export default function Drawer() {
             {!!available.length && <button className={css.secondary} onClick={() => generate(data, "Alle Styles", [])}>Alle Styles</button>}
           </div>}
           {!!pins.length && <button className={css.unpin} onClick={() => setPins([])}><Pin size={13}/>{pins.length} fixiert <X size={13}/></button>}
-          <div className={css.mixActions}>
+          {!!wardrobe.length && <div className={css.mixActions}>
             <label className={css.styleSelect}>{direction}<ChevronDown size={17}/>
               <select value={direction} aria-label="Outfit-Style" onChange={e => generate(data, e.target.value as Direction, pins)}>
                 {directionOptions.map(s => <option key={s}>{s}</option>)}
               </select>
             </label>
             <button className={css.primary} onClick={remix} disabled={!current.length}><Shuffle size={19}/>Neu mixen</button>
-          </div>
+          </div>}
         </div>
         <div className={css.footnote}>
-          <button onClick={() => setDialog("settings")}>{pending ? "Speichert …" : samples ? <><Info size={15}/>{samples} {samples === 1 ? "Beispiel-Piece" : "Beispiel-Pieces"}</> : <><LockKeyhole size={15}/>{error ? "Nur diese Sitzung" : "Lokal gespeichert"}</>}</button>
-          <button onClick={() => { switchTab("Schrank"); setFilters({ ...defaults, status: "Verfügbar" }); }}><i/>{available.length} verfügbar</button>
+          <button onClick={() => setDialog("settings")}>{pending ? "Speichert …" : <><LockKeyhole size={15}/>{error ? "Nur diese Sitzung" : wardrobe.length ? "Lokal gespeichert" : "Nur in diesem Browser"}</>}</button>
+          {!!wardrobe.length && <button onClick={() => { switchTab("Schrank"); setFilters({ ...defaults, status: "Verfügbar" }); }}><i/>{available.length} verfügbar</button>}
         </div>
       </aside>
     </main>}
     {dialog === "filters" && <FiltersDialog current={filters} close={close} apply={value => { setFilters(value); close(); }}/>}
-    {dialog === "editor" && <Editor piece={editing} close={close} first={!photos.size && data.demo} remove={remove} source={source}
+    {dialog === "list" && <ListDialog close={close} add={addList}/>}
+    {(dialog === "editor" || dialog === "manual") && <Editor piece={editing} close={close} manual={dialog === "manual"} openList={() => setDialog("list")} remove={remove} source={source}
       change={changePiece} pinned={!!editing && pins.includes(editing.id)} pin={togglePin}/>}
     {dialog === "settings" && <Settings close={close} data={data} photos={photos} replace={restore}/>}
     {dialog === "outfit" && <Modal title="Dein Outfit" close={close}>
@@ -338,7 +348,7 @@ export default function Drawer() {
         {!current.length ? <p>Kein Piece für diesen Look ist aktuell verfügbar. Wähle einen anderen Style oder ändere die Verfügbarkeit im Schrank.</p>
           : needs.length > 0 && <p>Für einen vollständigen Look {needs.length === 1 ? "fehlt" : "fehlen"} noch {new Intl.ListFormat("de").format(needs)}.</p>}
         <div className={css.lines}>{current.map(p => <div className={css.line} key={p.id}>
-          <button className={css.itemName} onClick={() => openEditor(p)}><Photo src={source(p.id)}/><span><strong>{p.name}</strong><small>{p.colour} · {p.category}</small></span></button>
+          <button className={css.itemName} onClick={() => openEditor(p)}>{source(p.id) ? <Photo src={source(p.id)}/> : <i style={{background:palette[p.colour]}}/>}<span><strong>{p.name}</strong><small>{p.colour} · {p.category}</small></span></button>
           <button className={css.icon} title="Fixieren" aria-label={p.name + " fixieren"} aria-pressed={pins.includes(p.id)} onClick={() => togglePin(p)}><Pin size={17}/></button>
           <button className={css.icon} title="Austauschen" aria-label={p.name + " austauschen"} disabled={pins.includes(p.id)} onClick={() => replaceOne(p.id)}><RefreshCw size={17}/></button>
         </div>)}</div>
