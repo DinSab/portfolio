@@ -95,12 +95,30 @@ export default function Drawer({ session, initial }: { session: Session; initial
     else setStatus("stale");
   });
   useEffect(() => {
-    const check = () => poll();
+    // A phone left unlocked or an idle desktop tab shouldn't use up the
+    // entire private storage read allowance. Resume immediately on activity.
+    const idle = 180_000;
+    let activity = Date.now();
+    let checked = activity;
+    const check = () => { checked = activity = Date.now(); poll(); };
+    const resume = () => {
+      if (Date.now() - activity > idle) check();
+      else activity = Date.now();
+    };
     const show = (e: PageTransitionEvent) => { if (e.persisted) location.reload(); };
-    const interval = setInterval(check, 30000);
+    const interval = setInterval(() => {
+      const now = Date.now();
+      if (now - activity <= idle || now - checked >= 900_000 || session.dirty) {
+        checked = now;
+        poll();
+      }
+    }, 30000);
     window.addEventListener("focus", check);
     window.addEventListener("online", check);
     window.addEventListener("pageshow", show);
+    window.addEventListener("pointerdown", resume);
+    window.addEventListener("keydown", resume);
+    window.addEventListener("scroll", resume, { passive: true });
     document.addEventListener("visibilitychange", check);
     if (typeof BroadcastChannel !== "undefined") {
       channel.current = new BroadcastChannel("drawer");
@@ -113,9 +131,12 @@ export default function Drawer({ session, initial }: { session: Session; initial
       window.removeEventListener("focus", check);
       window.removeEventListener("online", check);
       window.removeEventListener("pageshow", show);
+      window.removeEventListener("pointerdown", resume);
+      window.removeEventListener("keydown", resume);
+      window.removeEventListener("scroll", resume);
       document.removeEventListener("visibilitychange", check);
     };
-  }, []);
+  }, [session]);
 
   const wardrobe = data.pieces;
   const available = wardrobe.filter(usable);
