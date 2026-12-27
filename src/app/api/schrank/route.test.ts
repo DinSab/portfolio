@@ -98,6 +98,19 @@ it("streams only the private bytes and the exact version, bypassing outdated cac
   expect(get).toHaveBeenLastCalledWith(manifest, { access: "private", useCache: false, ifNoneMatch: '"v1"' });
 });
 
+it("revalidates weak HTTP versions and still conditionally writes against the actual storage tag", async () => {
+  const headers = { [version]: 'W/"abc123"' };
+  (get as jest.Mock).mockResolvedValue({ statusCode: 304, stream: null });
+  expect((await GET(request("GET", headers))).status).toBe(304);
+  expect(get).toHaveBeenCalledWith(manifest, expect.objectContaining({ ifNoneMatch: '"abc123"' }));
+  (head as jest.Mock).mockResolvedValueOnce({ etag: "abc124" }).mockResolvedValueOnce({ etag: "abc123" });
+  expect((await PUT(request("PUT", headers))).status).toBe(409);
+  expect(put).not.toHaveBeenCalled();
+  (put as jest.Mock).mockResolvedValueOnce({ etag: "abc125" });
+  expect((await PUT(request("PUT", headers))).status).toBe(200);
+  expect(put).toHaveBeenCalledWith(manifest, bytes, expect.objectContaining({ ifMatch: "abc123" }));
+});
+
 it("distinguishes missing records from provider errors and hides provider messages", async () => {
   (get as jest.Mock).mockResolvedValueOnce(null).mockRejectedValueOnce(new Error("sensitive"));
   expect((await GET(request("GET"))).status).toBe(404);

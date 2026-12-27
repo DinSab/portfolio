@@ -8,7 +8,9 @@ const versionHeader = "X-Drawer-Version";
 const binary = "application/octet-stream";
 const digest = /^[a-f0-9]{64}$/;
 // Never pass a wildcard or multiple ETags to a conditional write.
-const tag = /^(?:"[a-zA-Z0-9._+=:/-]{1,128}"|[a-zA-Z0-9._+=:/-]{1,128})$/;
+const tag = /^(?:(?:W\/)?"[a-zA-Z0-9._+=:/-]{1,128}"|[a-zA-Z0-9._+=:/-]{1,128})$/;
+const readTag = (etag: string) => etag.replace(/^W\//, "");
+const opaqueTag = (etag: string) => readTag(etag).replace(/^"|"$/g, "");
 
 function reply(status: number, body: ReadableStream<Uint8Array> | null = null, version?: string) {
   const headers = new Headers({
@@ -49,7 +51,7 @@ export async function GET(request: Request) {
   if (item instanceof Response) return item;
   try {
     const result = await get(item.path, {
-      access: "private", useCache: false, ifNoneMatch: item.version ?? undefined,
+      access: "private", useCache: false, ifNoneMatch: item.version ? readTag(item.version) : undefined,
     });
     if (!result) return reply(404, null, item.photo ? undefined : "new");
     if (result.statusCode === 304) return reply(304, null, item.version ?? undefined);
@@ -92,9 +94,17 @@ export async function PUT(request: Request) {
   if (body instanceof Response) return body;
   const create = !!item.photo || item.version === "new";
   try {
+    let match = create ? undefined : item.version!;
+    // A private download can return a weak HTTP ETag even though the storage
+    // API uses a strong object version. Confirm it and let Blob enforce CAS.
+    if (match?.startsWith("W/")) {
+      const current = await head(item.path);
+      if (!current.etag || opaqueTag(current.etag) !== opaqueTag(match)) return reply(409);
+      match = current.etag;
+    }
     const result = await put(item.path, body, {
       access: "private", contentType: binary, addRandomSuffix: false,
-      allowOverwrite: !create, ifMatch: create ? undefined : item.version!,
+      allowOverwrite: !create, ifMatch: match,
     });
     if (!item.photo && !result.etag) return reply(503);
     return reply(200, null, item.photo ? undefined : result.etag);
