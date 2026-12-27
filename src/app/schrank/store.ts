@@ -1,69 +1,7 @@
-import { categories, colours, fresh, isSample, personalOnly, statuses, styles, directionOptions, type Piece, type Wardrobe, type Look } from "./model";
+import { categories, colours, isSample, personalOnly, statuses, styles, directionOptions, type Piece, type Wardrobe, type Look } from "./model";
 
 export type Photos = Map<string, Blob>;
 type Snapshot = { data: Wardrobe; photos: Photos };
-const dbName = "din-drawer-v1";
-
-function open() {
-  return new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open(dbName, 1);
-    request.onupgradeneeded = () => {
-      request.result.createObjectStore("state");
-      request.result.createObjectStore("photos");
-    };
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => resolve(request.result);
-  });
-}
-
-export async function loadWardrobe() {
-  const db = await open();
-  const snapshot = await new Promise<Snapshot & { revision: number }>((resolve, reject) => {
-    const tx = db.transaction(["state", "photos"]);
-    const state = tx.objectStore("state").get("wardrobe");
-    const keys = tx.objectStore("photos").getAllKeys();
-    const blobs = tx.objectStore("photos").getAll();
-    tx.oncomplete = () => resolve({
-      data: state.result ? personalOnly(state.result.data) : fresh,
-      revision: state.result?.revision ?? 0,
-      photos: new Map(keys.result.map((key, i) => [String(key), blobs.result[i]])),
-    });
-    tx.onabort = () => reject(tx.error);
-  });
-  let revision = snapshot.revision;
-  let writeError: Error | undefined;
-  // IDB serialises read-write transactions. Check the previous revision inside
-  // the same transaction to avoid overwriting edits made in another tab.
-  function write(data: Wardrobe, changed: Photos = new Map(), replace = false) {
-    return new Promise<void>((resolve, reject) => {
-      if (writeError) return reject(writeError);
-      const tx = db.transaction(["state", "photos"], "readwrite");
-      const state = tx.objectStore("state");
-      const photos = tx.objectStore("photos");
-      const previous = state.get("wardrobe");
-      previous.onsuccess = () => {
-        if (writeError || (previous.result?.revision ?? 0) !== revision) {
-          writeError ??= new Error("In einem anderen Tab wurde etwas geändert. Lade die Seite neu.");
-          tx.abort();
-          return;
-        }
-        if (replace) photos.clear();
-        else for (const old of previous.result?.data.pieces ?? []) {
-          if (!isSample(old.id) && !data.pieces.some(p => p.id === old.id)) photos.delete(old.id);
-        }
-        changed.forEach((blob, id) => photos.put(blob, id));
-        state.put({ data, revision: revision + 1 }, "wardrobe");
-      };
-      tx.oncomplete = () => { revision++; resolve(); };
-      tx.onabort = () => {
-        writeError ??= new Error("Der lokale Speicher ist voll oder gesperrt.");
-        reject(writeError);
-      };
-    });
-  }
-  return { ...snapshot, write, close: () => db.close() };
-}
-
 function asURL(blob: Blob) {
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();

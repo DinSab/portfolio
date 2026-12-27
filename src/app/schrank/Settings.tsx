@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ArrowUpRight, Download, HardDrive, Upload } from "lucide-react";
+import { ArrowUpRight, Download, LockKeyhole, LogOut, RefreshCw, Upload } from "lucide-react";
 import type { Wardrobe } from "./model";
 import { downloadBackup, readBackup, type Photos } from "./store";
 import { Modal } from "./ui";
@@ -9,10 +9,14 @@ type Props = {
   close: () => void;
   data: Wardrobe;
   photos: Photos;
+  logout: () => Promise<void>;
+  refresh: () => Promise<void>;
+  label: string;
+  syncing: boolean;
   replace: (data: Wardrobe, photos?: Photos) => Promise<void>;
 };
 
-export default function Settings({ close, data, photos, replace }: Props) {
+export default function Settings({ close, data, photos, replace, logout, refresh, label, syncing }: Props) {
   const file = useRef<HTMLInputElement>(null);
   const [backup, setBackup] = useState<Awaited<ReturnType<typeof readBackup>>>();
   const [error, setError] = useState("");
@@ -26,15 +30,21 @@ export default function Settings({ close, data, photos, replace }: Props) {
   }
   return <Modal title="Einstellungen" close={() => { if (!busy) close(); }}>
     {backup ? <div className={css.stack}>
-      <p>Dieses Backup enthält {backup.data.pieces.length === 1 ? "ein Piece" : backup.data.pieces.length + " Pieces"} und {backup.data.looks.length === 1 ? "ein gespeichertes Outfit" : backup.data.looks.length + " gespeicherte Outfits"}. Beim Wiederherstellen wird der aktuelle Schrank auf diesem Gerät ersetzt.</p>
+      <p>Dieses Backup enthält {backup.data.pieces.length === 1 ? "ein Piece" : backup.data.pieces.length + " Pieces"} und {backup.data.looks.length === 1 ? "ein gespeichertes Outfit" : backup.data.looks.length + " gespeicherte Outfits"}. Beim Wiederherstellen wird dein Schrank auf allen verbundenen Geräten ersetzt.</p>
       <div className={css.actions}>
         <button className={css.secondary} disabled={busy} onClick={() => setBackup(undefined)}>Abbrechen</button>
         <button className={css.primary} disabled={busy} onClick={() => handle(() => replace(backup.data, backup.photos))}>{busy ? "Speichert …" : "Wiederherstellen"}</button>
       </div>
     </div> : <div className={css.stack}>
-      <div className={css.info}><HardDrive/><div><b>{data.pieces.length === 1 ? "1 Piece" : data.pieces.length + " Pieces"} · {data.looks.length === 1 ? "1 gespeichertes Outfit" : data.looks.length + " gespeicherte Outfits"}</b>
-        <p>Deine Fotos und Looks liegen in diesem Browser. Wenn du die Websitedaten löschst oder das Gerät wechselst, brauchst du ein Backup.</p></div>
+      <div className={css.info}><LockKeyhole/><div><b>{label}</b>
+        <p>{data.pieces.length === 1 ? "1 Piece" : data.pieces.length + " Pieces"} · {data.looks.length === 1 ? "1 gespeichertes Outfit" : data.looks.length + " gespeicherte Outfits"}</p>
+        <p>Fotos, Verfügbarkeit, Favoriten und Outfits werden verschlüsselt abgeglichen. Öffne auf einem neuen Gerät /schrank und scanne den QR-Code aus deiner Schlüsseldatei.</p></div>
       </div>
+      <div className={css.actions}>
+        <button className={css.secondary} disabled={busy || syncing} onClick={() => handle(refresh)}><RefreshCw size={17}/>Jetzt abgleichen</button>
+        <button className={css.secondary} disabled={busy || syncing} onClick={() => handle(logout)}><LogOut size={17}/>Abmelden</button>
+      </div>
+      <p>Zum erneuten Anmelden brauchst du deinen Schlüssel. Ein Backup enthält deine Fotos und Daten unverschlüsselt.</p>
       <div className={css.actions}>
         <button className={css.primary} disabled={busy} onClick={() => handle(() => downloadBackup(data, photos))}><Download size={17}/>Backup sichern</button>
         <button className={css.secondary} disabled={busy} onClick={() => file.current?.click()}><Upload size={17}/>Importieren</button>

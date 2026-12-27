@@ -372,6 +372,7 @@
 }
 .toast { position: fixed; bottom: 26px; z-index: 10; left: 50%; translate: -50% 0; box-shadow: 0 12px 30px #14131f1a; width: max-content; max-width: 90%; pointer-events: none; animation: reveal .25s; }
 .app .warning { background: #fff1d7; color: #784615; padding: 13px var(--pad); text-align: center; }
+.app .warning button { margin-inline: 8px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
 @keyframes reveal { from { opacity: 0; transform: translateY(6px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes turn { to { transform: rotate(360deg); } }
 @media (min-width: 1550px) {

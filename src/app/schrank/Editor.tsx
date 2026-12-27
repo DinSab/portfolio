@@ -78,7 +78,7 @@ export function Editor({ piece, manual, openList, source, close, remove, change,
   return <Modal title={title} close={() => { if (!saving) close(); }}>
     {busy ? <div className={css.wait} role="status">
       <LoaderCircle className={css.spinner}/><b>Foto wird lokal analysiert …</b>
-      <p>Beim ersten Foto lädt das Gerät das Bildmodell. Dein Foto bleibt hier.</p>
+      <p>Beim ersten Foto lädt das Gerät das Bildmodell. Die Analyse läuft lokal.</p>
     </div> : !draft ? <div className={css.stack}>
       <input ref={input} type="file" hidden accept="image/*" multiple onChange={e => { select(e.target.files); e.target.value = ""; }}/>
       <button className={css.drop} onClick={() => input.current?.click()} onDragOver={e => e.preventDefault()}
@@ -92,7 +92,7 @@ export function Editor({ piece, manual, openList, source, close, remove, change,
         <button className={css.secondary} onClick={openList}><ListPlus size={17}/>Liste einfügen</button>
       </div>
       <div className={css.info}><ScanLine/><div><b>Ein Piece pro Foto</b><p>Fotografiere es möglichst ganz und vor einem ruhigen Hintergrund. Prüfe danach Freistellung, Farbe und Style.</p></div></div>
-      <div className={css.info}><CloudOff/><div><b>Nur auf diesem Gerät</b><p>Die Fotos bleiben in diesem Browser. Für die Freistellung werden beim ersten Mal rund 16 MB geladen.</p></div></div>
+      <div className={css.info}><CloudOff/><div><b>Lokale Bildanalyse</b><p>Die Freistellung lädt einmalig rund 16 MB. Gespeicherte Fotos werden verschlüsselt mit deinen Geräten abgeglichen.</p></div></div>
     </div> : removing ? <div className={css.stack}>
       <p>„{draft.name}“ und alle damit gespeicherten Outfits aus diesem Browser löschen?</p>
       <div className={css.actions}><button className={css.secondary} disabled={saving} onClick={() => setRemoving(false)}>Abbrechen</button>

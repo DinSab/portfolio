@@ -1,17 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   ArrowUpRight, ArrowRight, Bookmark, Check, ChevronDown, Grid2X2, Heart, ImagePlus, ListPlus, LockKeyhole, PenLine,
   Pin, Plus, RefreshCw, Search, Settings as Gear, Shirt, Shuffle,
   SlidersHorizontal, X,
 } from "lucide-react";
 import {
-  conflicts, directionOptions, fresh, matches, sameLook, usable, palette,
+  conflicts, directionOptions, matches, sameLook, usable, palette,
   type Direction, type Piece, type Wardrobe,
 } from "./model";
 import { compatibleItems, missing, mix } from "./mixer";
-import { loadWardrobe, type Photos } from "./store";
+import type { Photos } from "./store";
+import { Unauthorized, type Session } from "./sync";
+import type { SyncState } from "./Gate";
+import { MergeConflict } from "./merge";
+import { StaleTab } from "./cache";
 import { Collage, defaults, filterPieces, FiltersDialog, Logo, Modal, Photo, shownCategories, Stars, Tile, type Filters } from "./ui";
 import { Editor } from "./Editor";
 import { ListDialog } from "./ListDialog";
@@ -25,20 +29,22 @@ const tabs = [
 ] as const;
 type Tab = (typeof tabs)[number]["name"];
 type Dialog = "editor" | "manual" | "list" | "filters" | "settings" | "outfit" | null;
-type Store = Awaited<ReturnType<typeof loadWardrobe>>;
 const itemsIn = (ids: string[], list: Piece[]) => ids.map(id => list.find(p => p.id === id)).filter((p): p is Piece => !!p);
 
 function startLook(w: Wardrobe) {
   return mix({ pieces: w.pieces, style: "Alle Styles", saved: w.looks.map(l => l.ids) });
 }
 
-export default function Drawer() {
-  const [data, setData] = useState(fresh);
-  const [photos, setPhotos] = useState<Photos>(new Map());
-  const [ready, setReady] = useState(false);
+export default function Drawer({ session, initial }: { session: Session; initial: SyncState }) {
+  const [data, setData] = useState(session.data);
+  const [photos, setPhotos] = useState<Photos>(session.photos);
+  const [status, setStatus] = useState(initial);
+  const ready = status !== "stale";
   const [error, setError] = useState("");
   const [pending, setPending] = useState(0);
-  const store = useRef<Store | null>(null);
+  const syncing = useRef(false);
+  const channel = useRef<BroadcastChannel | null>(null);
+  const localWrites = useRef(0);
   const [tab, setTab] = useState<Tab>("Schrank");
   const [dialog, setDialog] = useState<Dialog>(null);
   const [editing, setEditing] = useState<Piece>();
@@ -47,32 +53,67 @@ export default function Drawer() {
   const [category, setCategory] = useState("Alle");
   const [filters, setFilters] = useState<Filters>(defaults);
   const [direction, setDirection] = useState<Direction>("Alle Styles");
-  const [outfit, setOutfit] = useState<string[]>([]);
+  const [outfit, setOutfit] = useState<string[]>(() => startLook(session.data));
   const [pins, setPins] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const mixer = useRef<HTMLElement>(null);
   const searchBox = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    let mounted = true;
-    loadWardrobe().then(result => {
-      if (!mounted) return result.close();
-      store.current = result;
-      setData(result.data);
-      setPhotos(result.photos);
-      setOutfit(startLook(result.data));
-      setReady(true);
-    }).catch(() => {
-      if (mounted) {
-        setError("Lokaler Speicher gesperrt. Änderungen gelten nur für diese Sitzung. Sichere ein Backup.");
-        setReady(true);
+  async function logout() {
+    await session.logout();
+    channel.current?.postMessage("logout");
+    location.reload();
+  }
+
+  async function refresh(prefer?: "local" | "remote") {
+    if (syncing.current || localWrites.current || !ready || (status === "conflict" && !prefer)) return;
+    syncing.current = true;
+    if (session.dirty || prefer) setStatus("syncing");
+    try {
+      await session.sync(prefer);
+      if (localWrites.current) return;
+      if (session.data !== data) {
+        setData(session.data);
+        setPhotos(session.photos);
+        const list = session.data.pieces;
+        if (outfit.some(id => !list.some(p => p.id === id && usable(p))) || !outfit.length) {
+          generate(session.data, direction, pins);
+        }
       }
-    });
+      setStatus(session.dirty ? "syncing" : "saved");
+    } catch (e) {
+      if (e instanceof Unauthorized) await logout();
+      else setStatus(e instanceof MergeConflict ? "conflict" : e instanceof StaleTab ? "stale" : "offline");
+    } finally { syncing.current = false; }
+  }
+  const poll = useEffectEvent(() => {
+    if (!document.hidden && (!dialog || dialog === "settings")) void refresh();
+  });
+  const receive = useEffectEvent((event: MessageEvent) => {
+    if (event.data === "logout" || (!dialog && !pending && !session.dirty)) location.reload();
+    else setStatus("stale");
+  });
+  useEffect(() => {
+    const check = () => poll();
+    const show = (e: PageTransitionEvent) => { if (e.persisted) location.reload(); };
+    const interval = setInterval(check, 30000);
+    window.addEventListener("focus", check);
+    window.addEventListener("online", check);
+    window.addEventListener("pageshow", show);
+    document.addEventListener("visibilitychange", check);
+    if (typeof BroadcastChannel !== "undefined") {
+      channel.current = new BroadcastChannel("drawer");
+      channel.current.onmessage = event => receive(event);
+    }
     return () => {
-      mounted = false;
-      store.current?.close();
+      clearInterval(interval);
       clearTimeout(timer.current);
+      channel.current?.close();
+      window.removeEventListener("focus", check);
+      window.removeEventListener("online", check);
+      window.removeEventListener("pageshow", show);
+      document.removeEventListener("visibilitychange", check);
     };
   }, []);
 
@@ -88,6 +129,10 @@ export default function Drawer() {
   const current = itemsIn(outfit, available);
   const needs = missing(current);
   const saved = looks.some(l => sameLook(l.ids, outfit));
+  const label = {
+    syncing: "Synchronisiert …", saved: "Privat synchronisiert", offline: "Abgleich ausstehend",
+    stale: "Neu laden", conflict: "Änderungen prüfen",
+  }[status];
   const source = (id: string) => photos.get(id);
   const close = () => setDialog(null);
 
@@ -103,16 +148,19 @@ export default function Drawer() {
     const optimistic = !changed && next.pieces.length === data.pieces.length;
     if (optimistic) setData(next);
     setPending(n => n + 1);
-    let written = !!store.current;
+    localWrites.current++;
     try {
-      await store.current?.write(next, changed, replace);
+      await session.write(next, changed, replace);
     } catch (e) {
-      written = false;
-      setError("Änderungen nicht gespeichert. " + (e as Error).message + " Sichere bei Bedarf zuerst ein Backup.");
-      if (replace) return false;
+      setData(session.data);
+      if (e instanceof StaleTab) setStatus("stale");
+      else setError("Änderungen nicht gespeichert. " + (e as Error).message);
+      return false;
     } finally {
+      localWrites.current--;
       setPending(n => n - 1);
     }
+    setError("");
     if (!optimistic) setData(next);
     if (replace || changed || next.pieces.length < data.pieces.length) {
       const updated = replace ? new Map<string, Blob>() : new Map(photos);
@@ -120,7 +168,11 @@ export default function Drawer() {
       changed?.forEach((image, id) => updated.set(id, image));
       setPhotos(updated);
     }
-    return written;
+    if (!localWrites.current) {
+      channel.current?.postMessage("changed");
+      void refresh();
+    }
+    return true;
   }
 
   function resetFilters() {
@@ -222,7 +274,7 @@ export default function Drawer() {
 
   async function restore(next: Wardrobe, images?: Photos) {
     const written = await save(next, images, !!images);
-    if (!written && images && store.current) { close(); return; }
+    if (!written) { close(); return; }
     setPins([]); setDirection("Alle Styles"); setOutfit(startLook(next));
     switchTab("Schrank"); close();
     if (images && written) notify("Schrank wiederhergestellt");
@@ -249,7 +301,14 @@ export default function Drawer() {
       </div>
     </header>
     {error && <p role="alert" className={css.warning}>{error}</p>}
-    {!ready ? <div className={css.loading} aria-label="Schrank wird geöffnet" role="status"/> :
+    {status === "stale" && <div className={css.warning} role="alert">Ein anderer Tab hat den Schrank geändert.
+      <button onClick={() => location.reload()}>Neu laden</button></div>}
+    {status === "offline" && <div className={css.warning} role="status">Abgleich ausstehend. Lokale Änderungen bleiben verschlüsselt gespeichert.
+      <button onClick={() => refresh()}>Erneut versuchen</button></div>}
+    {status === "conflict" && <div className={css.warning} role="alert">Dasselbe Piece oder Outfit wurde unterschiedlich geändert. Welche Version soll beim Konflikt gelten?
+      <button onClick={() => refresh("local")}>Dieses Gerät</button>
+      <button onClick={() => refresh("remote")}>Anderes Gerät</button></div>}
+    {!ready ? null :
     <main className={css.main} data-start={!wardrobe.length}>
       <section className={css.inventory} aria-label="Sammlung">
         <div className={css.heading}>
@@ -333,7 +392,7 @@ export default function Drawer() {
           </div>}
         </div>
         <div className={css.footnote}>
-          <button onClick={() => setDialog("settings")}>{pending ? "Speichert …" : <><LockKeyhole size={15}/>{error ? "Nur diese Sitzung" : wardrobe.length ? "Lokal gespeichert" : "Nur in diesem Browser"}</>}</button>
+          <button onClick={() => setDialog("settings")}>{pending ? "Speichert …" : <><LockKeyhole size={15}/>{label}</>}</button>
           {!!wardrobe.length && <button onClick={() => { switchTab("Schrank"); setFilters({ ...defaults, status: "Verfügbar" }); }}><i/>{available.length} verfügbar</button>}
         </div>
       </aside>
@@ -342,7 +401,8 @@ export default function Drawer() {
     {dialog === "list" && <ListDialog close={close} add={addList}/>}
     {(dialog === "editor" || dialog === "manual") && <Editor piece={editing} close={close} manual={dialog === "manual"} openList={() => setDialog("list")} remove={remove} source={source}
       change={changePiece} pinned={!!editing && pins.includes(editing.id)} pin={togglePin}/>}
-    {dialog === "settings" && <Settings close={close} data={data} photos={photos} replace={restore}/>}
+    {dialog === "settings" && <Settings close={close} data={data} photos={photos} replace={restore}
+      label={label} logout={logout} refresh={() => refresh()} syncing={status === "syncing" || pending > 0}/>}
     {dialog === "outfit" && <Modal title="Dein Outfit" close={close}>
       <div className={css.stack}>
         {!current.length ? <p>Kein Piece für diesen Look ist aktuell verfügbar. Wähle einen anderen Style oder ändere die Verfügbarkeit im Schrank.</p>
