@@ -1,0 +1,26 @@
+import {render,screen,fireEvent,waitFor} from "@testing-library/react";
+import Fitness from "./Fitness";
+import {loadJournal,saveJournal} from "./client";
+import {emptyJournal} from "./model";
+jest.mock("./vault",()=>({deviceKey:jest.fn(async()=>({})),fitnessKeys:jest.fn(async()=>({token:"test"}))}));
+jest.mock("./client",()=>({loadJournal:jest.fn(),saveJournal:jest.fn()}));
+it("keeps journal behind sign-in; adds and saves a fictional meal, then clears it at logout",async()=>{
+ const load=loadJournal as jest.Mock, save=saveJournal as jest.Mock;
+ load.mockResolvedValue({journal:emptyJournal(),version:"new"});save.mockResolvedValue('"v1"');
+ render(<Fitness/>);
+ expect(screen.queryByText("Mahlzeiten")).not.toBeInTheDocument();
+ fireEvent.change(screen.getByLabelText("Schlüssel"),{target:{value:"A".repeat(32)}});
+ fireEvent.click(screen.getByRole("button",{name:"Entsperren"}));
+ await screen.findByText("Mahlzeiten");
+ fireEvent.change(screen.getByLabelText("Mahlzeit"),{target:{value:"Fiktiv"}});
+ fireEvent.change(screen.getByLabelText("kcal",{exact:true}),{target:{value:"300"}});
+ fireEvent.change(screen.getByLabelText("Protein (g, optional)"),{target:{value:"20"}});
+ fireEvent.click(screen.getByRole("button",{name:"Hinzufügen"}));
+ await screen.findByText("Fiktiv");
+ fireEvent.click(screen.getByRole("button",{name:"Änderungen speichern"}));
+ await screen.findByText("Verschlüsselt gespeichert.");
+ await waitFor(()=>expect(save).toHaveBeenCalledWith(expect.anything(),expect.objectContaining({schema:1}),"new"));
+ fireEvent.click(screen.getByRole("button",{name:"Abmelden"}));
+ expect(screen.queryByText("Fiktiv")).not.toBeInTheDocument();
+ expect(screen.getByLabelText("Schlüssel")).toBeInTheDocument();
+});
